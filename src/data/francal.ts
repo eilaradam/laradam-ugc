@@ -3,52 +3,42 @@
 
 export const FR_WHATS_NUM = "5512988729264";
 
-export const FR_PRECO = {
-  ugc: 500, // UGC com envio de produto, por vídeo
-  // Presencial (feira, stand, showroom): cai conforme o nº de vídeos por creator
-  presencial: [
-    { ate: 2, valor: 800 },
-    { ate: 3, valor: 700 },
-    { ate: 99, valor: 600 },
-  ],
-  ganchoExtra: 100, // cada gancho a mais no mesmo vídeo (o 1º já vem incluso)
-  // Uso em anúncio pago. O prazo só conta a partir do dia em que o vídeo vai ao ar.
-  uso: [
-    { id: "3", rotulo: "3 meses", curto: "3 meses", sub: "incluso", mult: 1 },
-    { id: "6", rotulo: "6 meses", curto: "6 meses", sub: "+15%", mult: 1.15 },
-    { id: "12", rotulo: "Vigência do contrato (até 12 meses)", curto: "Contrato, até 12m", sub: "+30%", mult: 1.3 },
-  ],
-} as const;
-
-export const FR_FEIRAS = ["Brin (brinquedos)", "Escolar", "Natural Tech", "Francal (cobertura da feira)", "Outra"];
-
-export type Formato = "ugc" | "presencial";
-export type Linha = {
-  id: number; nome: string; feira: string; formato: Formato;
-  creators: number; videos: number; ganchos: number; uso: string; clientes: number;
+// Uso em anúncio pago. O prazo só conta a partir do dia em que o vídeo vai ao ar.
+export const FR_USO = {
+  base: "3 meses de anúncio",
+  contrato: { rotulo: "Durante o contrato do cliente (até 12 meses)", acrescimo: 0.3 },
 };
 
-// Linhas que já abrem preenchidas, com base no que ele contou na reunião.
-export const FR_EXEMPLO: Omit<Linha, "id">[] = [
-  { nome: "Pacote padrão por cliente (2 vídeos × 3 ganchos)", feira: "Escolar", formato: "ugc", creators: 1, videos: 2, ganchos: 3, uso: "12", clientes: 3 },
-  { nome: "Gravação no showroom antes da feira", feira: "Brin (brinquedos)", formato: "presencial", creators: 1, videos: 3, ganchos: 2, uso: "12", clientes: 1 },
-  { nome: "Pacote de evento na feira", feira: "Natural Tech", formato: "presencial", creators: 2, videos: 2, ganchos: 1, uso: "6", clientes: 2 },
+export type Pacote = { id: string; nome: string; preco: number; resumo: string; itens: string[]; tag?: string };
+
+// Base: envio de produto R$ 500/vídeo · presencial R$ 800 (até 2 vídeos/creator) a R$ 700 (3) · gancho extra R$ 100.
+export const FR_PACOTES: Pacote[] = [
+  { id: "seis", nome: "Pacote 6 versões", preco: 1400, tag: "Formato de vocês",
+    resumo: "O produto vai pra casa da creator. 2 vídeos com 3 ganchos cada.",
+    itens: ["1 creator", "2 vídeos × 3 ganchos", "6 versões pra testar"] },
+  { id: "presencial", nome: "Gravação presencial", preco: 2100,
+    resumo: "No showroom ou no stand, com o lançamento na mão.",
+    itens: ["1 creator", "3 vídeos", "No local do cliente"] },
+  { id: "evento", nome: "Pacote de feira", preco: 3200,
+    resumo: "Duas creators circulando no stand durante a feira.",
+    itens: ["2 creators", "2 vídeos cada", "4 vídeos no total"] },
+  { id: "avulso", nome: "Vídeo avulso", preco: 500,
+    resumo: "Um vídeo com envio de produto, pra ação pontual.",
+    itens: ["1 creator", "1 vídeo", "Review ou demonstração"] },
+];
+
+export const FR_FEIRAS = [
+  { id: "escolar", nome: "Escolar", pacote: "seis", clientes: 3 },
+  { id: "brin", nome: "Brin", pacote: "presencial", clientes: 1 },
+  { id: "natural", nome: "Natural Tech", pacote: "evento", clientes: 2 },
+  { id: "francal", nome: "Outras ações", pacote: "seis", clientes: 0 },
 ];
 
 export const FR_COMBINADO = [
-  { t: "Dois jeitos de gravar", d: "Com envio do produto pra casa da creator (review, uso, demonstração) ou presencial, no stand, na feira ou no showroom do cliente." },
-  { t: "Pacote no formato de vocês", d: "2 vídeos com 3 ganchos cada = 6 versões por cliente, o mesmo corpo de vídeo com três aberturas diferentes." },
-  { t: "Uso sem engessar a estratégia", d: "Site, e-commerce, marketplace e orgânico sem prazo. Em anúncio, o prazo só começa quando o vídeo vai ao ar, e pode cobrir a vigência do contrato do cliente." },
-  { t: "Seleção pelo nosso sistema", d: "Subimos opções de creators por marca, com apresentação e portfólio. Vocês (ou o cliente de vocês) aprovam por perfil, idade, região e estilo. Nenhum dado nosso aparece pro cliente." },
-  { t: "Feiras em São Paulo", d: "Pra cada evento, a gente monta um pacote juntando os clientes de vocês, pra otimizar creators, logística e custo." },
-  { t: "Começo em 2027", d: "Dezembro é parado no B2B. A operação começa em janeiro e fevereiro, com gravações de lançamento a partir de março e abril." },
+  { t: "Dois jeitos de gravar", d: "Com o produto enviado pra creator ou presencial, no stand, na feira ou no showroom." },
+  { t: "Uso sem engessar", d: "Site, e-commerce, marketplace e orgânico sem prazo. Em anúncio, o prazo só começa quando o vídeo vai ao ar." },
+  { t: "Vocês escolhem as creators", d: "Mandamos opções com portfólio, separadas por marca. Dá pra mostrar ao cliente sem aparecer nenhum dado nosso." },
+  { t: "Feiras em São Paulo", d: "Pra cada evento, um pacote juntando os clientes de vocês, pra baixar custo e logística." },
 ];
 
-export const FR_INCLUSO = [
-  "Seleção e aprovação das creators",
-  "Roteiro de cada vídeo, alinhado ao briefing",
-  "Gestão da produção e dos prazos",
-  "1 rodada de ajuste por vídeo",
-  "Entrega em vertical, pronta pra anúncio",
-  "Acesso ao sistema de aprovação, separado por marca",
-];
+export const FR_INCLUSO = ["Seleção das creators", "Roteiro de cada vídeo", "Gestão de prazos", "1 rodada de ajuste", "Vídeo vertical pronto pra anúncio", "Sistema de aprovação por marca"];
