@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
       // Landing page do Intensivo Edicao com Claude, Turma 05 (HTML estatico em public/edicaoclaude/)
       { source: "/edicaoclaude", destination: "/edicaoclaude/index.html" },
       { source: "/edicaoclaude/", destination: "/edicaoclaude/index.html" },
+      // Fuga do Obvio, exercicio de ganchos da Turma 05 (HTML estatico em public/fugadoobvio/)
+      { source: "/fugadoobvio", destination: "/fugadoobvio/index.html" },
+      { source: "/fugadoobvio/", destination: "/fugadoobvio/index.html" },
       // Tour 3D do apartamento (Three.js estatico)
       { source: "/projeto/3d", destination: "/projeto/3d/index.html" },
       { source: "/projeto/3d/", destination: "/projeto/3d/index.html" },

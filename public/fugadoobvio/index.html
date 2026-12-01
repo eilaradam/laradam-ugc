@@ -1,0 +1,233 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fuga do Óbvio</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* Layout: temporizador numa faixa fina no topo; no centro, a marca sorteada enorme com o desafio colado como etiqueta; embaixo, uma escada de 4 cartas que sobem do óbvio (neutro) ao fora da casinha (cor). Visual único, claro e pastel. */
+:root{
+  --bg:#f3f1ec; --ink:#161514; --muted:#5d5a54; --soft:#9a968e; --line:#e2ded5; --card:#fbfaf7;
+  --acc:#c4673f; --acc-deep:#9c4a27; --peach:#f6ddd0; --butter:#fbf1c4; --sage:#dde6d6;
+  --sans:'Poppins',Arial,Helvetica,sans-serif; --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-size:16px;line-height:1.45;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* faixa do tempo */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-top:18px}
+.top-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+.name{font-family:var(--serif);font-size:30px;line-height:1;letter-spacing:-.3px}
+.name i{color:var(--acc)}
+.clock{font-size:46px;font-weight:600;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1;text-align:center;min-width:132px}
+.clock.zero{color:var(--acc)}
+.tctl{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.go{border-color:var(--ink);color:var(--ink);font-weight:600;min-width:92px}
+.track{max-width:1180px;margin:14px auto 0;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);transform-origin:left;transition:transform .25s linear}
+.top.done .track i{background:var(--ink)}
+.top.done .clock{animation:blink .5s ease 3}
+@keyframes blink{50%{opacity:.25}}
+
+/* palco */
+.stage{padding:56px 0 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--soft);margin:0}
+.brand{font-family:var(--serif);font-weight:400;font-size:clamp(56px,10vw,132px);line-height:.95;letter-spacing:-2px;margin:0;text-wrap:balance;max-width:16ch}
+.brand.spin{color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:12px;background:var(--butter);border-radius:16px;padding:12px 20px;transform:rotate(-1.5deg);max-width:100%}
+.tag b{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--acc-deep);font-weight:600;white-space:nowrap}
+.tag span{font-size:20px;font-weight:500;text-align:left}
+.tag.off{background:transparent;border:1px dashed var(--line);transform:none}
+.tag.off span{color:var(--soft)}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.draw{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:18px 40px;font-size:18px;font-weight:600;letter-spacing:.2px;box-shadow:0 10px 30px rgba(196,103,63,.28);transition:transform .15s ease}
+.draw:hover{transform:translateY(-2px)}
+.draw:active{transform:translateY(1px)}
+.link{background:transparent;border:0;font-size:14px;font-weight:500;color:var(--muted);padding:8px 6px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+
+/* escada */
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;padding-top:10px}
+.card{position:relative;border:0;border-radius:24px;padding:22px 22px 24px;text-align:left;display:flex;flex-direction:column;gap:10px;min-width:0;transition:transform .2s ease,box-shadow .2s ease}
+.card:nth-child(1){min-height:250px}
+.card:nth-child(2){min-height:290px}
+.card:nth-child(3){min-height:330px}
+.card:nth-child(4){min-height:370px}
+.card .lv{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .lv b{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+.card .lv em{font-family:var(--serif);font-style:normal;font-size:40px;line-height:.8;opacity:.35}
+.card .txt{font-size:20px;font-weight:500;line-height:1.3;margin:auto 0 0;overflow-wrap:break-word}
+.card .fmt{align-self:flex-start;font-size:12px;font-weight:600;border-radius:999px;padding:5px 11px}
+/* virada pra baixo */
+.card.down{background:transparent;border:1.5px dashed var(--line);color:var(--soft)}
+.card.down:hover{border-color:var(--soft);transform:translateY(-3px)}
+.card.down .txt{font-size:15px;font-weight:400}
+.card.down .fmt{display:none}
+/* reveladas */
+.card.up{animation:flip .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.card.up.c0{background:#e9e6df;color:var(--ink)}
+.card.up.c0 .fmt{background:var(--bg);color:var(--muted)}
+.card.up.c1{background:var(--sage);color:var(--ink)}
+.card.up.c1 .fmt{background:rgba(255,255,255,.6);color:#3f4e38}
+.card.up.c2{background:var(--peach);color:var(--ink)}
+.card.up.c2 .lv b{color:var(--acc-deep)}
+.card.up.c2 .fmt{background:rgba(255,255,255,.6);color:var(--acc-deep)}
+.card.up.c3{background:var(--acc);color:#fff}
+.card.up.c3 .fmt{background:rgba(255,255,255,.2);color:#fff}
+.card.up.c3 .lv em{opacity:.5}
+
+.hint{margin:22px 0 0;text-align:center;font-size:13px;color:var(--soft)}
+.hint kbd{font-family:inherit;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--card)}
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+
+@media (max-width:820px){
+  .top-in{grid-template-columns:1fr auto}
+  .tctl{grid-column:1/-1;justify-content:flex-start}
+  .clock{font-size:38px;text-align:right}
+  .stairs{grid-template-columns:minmax(0,1fr)}
+  .card:nth-child(n){min-height:0}
+  .card .txt{margin-top:14px}
+  .stage{padding-top:36px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="name">Fuga do <i>Óbvio</i></div>
+    <div class="clock" id="clock">1:00</div>
+    <div class="tctl" role="group" aria-label="Tempo pra pensar">
+      <button class="chip" data-s="30" aria-pressed="false">30 s</button>
+      <button class="chip" data-s="60" aria-pressed="true">1 min</button>
+      <button class="chip" data-s="120" aria-pressed="false">2 min</button>
+      <button class="chip go" id="play">Começar</button>
+    </div>
+  </div>
+  <div class="track"><i id="fill"></i></div>
+</header>
+
+<main class="wrap">
+  <section class="stage">
+    <p class="eyebrow">A marca da rodada</p>
+    <h1 class="brand" id="brand">Chocolate</h1>
+    <div class="tag" id="tag"><b>Desafio</b><span id="ch">Sem mostrar o produto nos primeiros 5 segundos</span></div>
+    <div class="actions">
+      <button class="draw" id="draw">Sortear</button>
+      <button class="link" id="newCh">Outro desafio</button>
+      <button class="link" id="togCh">Tirar desafio</button>
+    </div>
+  </section>
+
+  <section class="stairs" id="stairs" aria-label="Do óbvio ao fora da casinha">
+    <button class="card down c0"><span class="lv"><b>O óbvio</b><em>1</em></span><p class="txt">Toque pra ver o que todo mundo faria</p></button>
+    <button class="card down c1"><span class="lv"><b>Um passo além</b><em>2</em></span><p class="txt">Toque pra revelar</p></button>
+    <button class="card down c2"><span class="lv"><b>Fora da casinha</b><em>3</em></span><p class="txt">Toque pra revelar</p></button>
+    <button class="card down c3"><span class="lv"><b>Mais fora ainda</b><em>4</em></span><p class="txt">Toque pra revelar</p></button>
+  </section>
+  <p class="hint"><kbd>Espaço</kbd> sorteia · <kbd>→</kbd> vira a próxima carta · <kbd>T</kbd> pausa o tempo</p>
+
+  <footer class="foot"><span>Lara Dam · Turma 05 Edição com Claude</span><span>50 marcas · 20 desafios · 13 formatos</span></footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+const F={fal:"Falado com a câmera",esq:"Esquete",dois:"Dois personagens",rot:"Rotina",tes:"Teste ou demonstração",ads:"Focado em ads",pxs:"Problema x solução",sto:"Storytelling",voz:"Várias vozes",rua:"Entrevista de rua",rea:"React",tut:"Tutorial com tela",dec:"Decupagem por frase"};
+const D=[
+["Chocolate","Receita de brownie com o chocolate",["A história do chocolate que a avó escondia no armário","sto"],["Entrevista de rua: provar de olho fechado e adivinhar o sabor","rua"],["O chocolate narrando a última hora dele escondido na gaveta","voz"]],
+["Café em cápsula","Rotina da manhã fazendo o café",["O mesmo café com 3 tipos de leite, lado a lado","tes"],["A reunião das 9h que só começa depois do café","esq"],["O café que salvou o primeiro dia no emprego novo","sto"]],
+["Protetor solar","Passando o protetor no espelho",["Quem reaplica o protetor e quem só passa de manhã","dois"],["Teste com papel que muda de cor no sol","tes"],["A sua pele narrando o dia na praia","voz"]],
+["Tênis de corrida","Correndo no parque com o tênis",["O primeiro treino, cada frase com um plano","dec"],["Entrevista na linha de chegada de uma corrida","rua"],["O tênis velho se despedindo do novo","voz"]],
+["App de banco","Tela mostrando as funções do app",["Pagar um boleto em 10 segundos, tela real","tut"],["O gerente do banco antigo ligando com saudade","esq"],["Entrevista de rua: quanto você paga de tarifa por mês?","rua"]],
+["Ração de cachorro","Cachorro comendo a ração",["O dia do cachorro, do acordar ao passeio","rot"],["Duas tigelas: qual ele escolhe primeiro","tes"],["O cachorro dando nota pra ração como jurado","voz"]],
+["Shampoo","Lavando o cabelo no banho",["O cabelo secando ao vento, antes e depois","pxs"],["Entrevista de rua: qual é o maior drama do seu cabelo?","rua"],["O cabelo fazendo greve até trocar de shampoo","esq"]],
+["Cerveja artesanal","Brinde com os amigos",["A primeira cerveja feita na garagem do dono, contada por ele","sto"],["Entrevista de rua: qual comida combina com essa cerveja?","rua"],["O mestre cervejeiro contando a receita em 30 segundos","fal"]],
+["Colchão","Deitando no colchão e sorrindo",["A taça de vinho que não cai quando alguém pula","tes"],["Quem acorda descansado e quem acorda com dor nas costas","dois"],["O despertador reclamando que ninguém mais acorda irritado","voz"]],
+["Curso online","Falando dos módulos do curso",["O resultado da primeira aula, na tela","tut"],["Reagindo ao seu primeiro trabalho, de antes do curso","rea"],["Onde você estava um ano antes do curso, e onde está hoje","sto"]],
+["Hidratante corporal","Passando o creme depois do banho",["A rotina da noite em 5 planos","rot"],["Metade do braço com creme, metade sem","tes"],["Entrevista de rua: onde a sua pele mais resseca?","rua"]],
+["Garrafa térmica","Bebendo água na academia",["Gelo às 8h, ainda gelo às 20h","tes"],["Um dia inteiro mostrado só pela garrafa","dec"],["A garrafa reclamando de ser esquecida no carro","voz"]],
+["Restaurante delivery","Abrindo a sacola e mostrando o prato",["O jantar improvisado quando a visita avisou em cima da hora","sto"],["Entrevista de rua: o que você pede quando está triste?","rua"],["O entregador como jurado de reality do seu pedido","esq"]],
+["Loja de roupa","Provador mostrando os looks",["Uma peça, 3 looks, andando na rua","rot"],["Entrevista de rua: dê uma nota pro seu próprio look","rua"],["A roupa que foi com você na entrevista que deu certo","sto"]],
+["Escova de dente elétrica","Escovando no espelho",["Teste com a pastilha que mostra a placa","tes"],["Escova manual e elétrica, narração em terceira pessoa","dois"],["O dentista sem nada pra fazer na sua consulta","voz"]],
+["Perfume","Borrifando no pulso",["O perfume que te lembra uma pessoa, e por quê","sto"],["Entrevista de rua: cheire e diga a primeira lembrança","rua"],["O elevador inteiro virando a cabeça quando você entra","esq"]],
+["Aspirador robô","Robô limpando a sala",["Farelo de pão no chão, cronômetro e robô","tes"],["O robô trabalhando enquanto você sai de casa","rot"],["O gato tentando fazer amizade com o robô, narrado por ele","voz"]],
+["Plano de saúde","Família feliz no consultório",["A fila do pronto-socorro e o que muda com o plano","pxs"],["Entrevista de rua: quanto custou a sua última consulta?","rua"],["O que eu queria saber antes de precisar","fal"]],
+["Base de maquiagem","Passando a base no rosto",["Metade do rosto com base, metade sem","tes"],["12 horas de base, uma foto por hora","dec"],["Reagindo aos seus tutoriais de maquiagem antigos","rea"]],
+["Hotel","Tour pelo quarto",["24 horas no hotel sem sair","rot"],["A viagem que quase deu errado e terminou nesse hotel","sto"],["Os funcionários contando o segredo do hotel","rua"]],
+["Sorvete","Tomando sorvete no calor",["Quanto tempo ele aguenta no sol","tes"],["Entrevista de rua: misture dois sabores e dê um nome","rua"],["Dividir o pote com quem você ama, até a última colherada","esq"]],
+["Fone de ouvido","Ouvindo música no ônibus",["Liquidificador ligado com e sem o fone","tes"],["O mesmo trajeto com e sem fone","dec"],["Entrevista de rua: qual música você ouve escondido?","rua"]],
+["Academia","Treino com pesos",["O primeiro mês, semana por semana","rot"],["Entrevista com quem treina ali há 20 anos","rua"],["A esteira falando de quem só aparece em janeiro","voz"]],
+["Farmácia","Mostrando os produtos da prateleira",["O que levar no kit de viagem","fal"],["Entrevista de rua: o que tem na sua bolsa agora?","rua"],["A madrugada em que a farmácia 24h salvou a viagem","sto"]],
+["Vinho","Taça e jantar romântico",["O vinho do primeiro encontro, aberto de novo anos depois","sto"],["Teste cego com os amigos: o barato e o caro","tes"],["A rolha contando os jantares que ela já viu","voz"]],
+["Carro elétrico","Dirigindo na estrada",["Quanto custa encher o tanque e carregar","tes"],["O motorista do posto e o motorista da tomada","dois"],["Entrevista de rua: já andou num carro sem barulho?","rua"]],
+["Fralda","Bebê sorrindo de fralda",["O teste do copo de água","tes"],["A madrugada dos pais em 6 planos","rot"],["O bebê narrando a noite do ponto de vista dele","voz"]],
+["Óculos","Provando armações no espelho",["Um rosto, 5 armações, cortes rápidos","dec"],["Entrevista de rua: escolha a armação de quem passa","rua"],["Procurando os óculos que estão na cabeça","esq"]],
+["Supermercado","Enchendo o carrinho",["Desafio: a compra da semana com R$ 150","tes"],["Entrevista de rua: o item que nunca falta no seu carrinho","rua"],["A primeira compra do mês na casa nova, sozinha","sto"]],
+["Tinta de parede","Pintando a parede",["O quarto antes e depois, em um dia","pxs"],["A transformação, um plano por demão","dec"],["A parede velha contando o que viu naquela casa","voz"]],
+["Chá","Xícara de chá relaxante",["O ritual da noite, sem pressa","rot"],["Entrevista de rua: qual chá você toma pra cada problema?","rua"],["A avó receitando chá pra tudo","esq"]],
+["Ferramenta de IA","Mostrando a tela da ferramenta",["Do zero ao resultado em 60 segundos, tela real","tut"],["Reagindo a um trabalho feito sem IA e com IA","rea"],["Quem faz tudo na mão e quem já automatizou","dois"]],
+["Pijama","Deitada de pijama no sofá",["Um domingo inteiro de pijama","rot"],["O domingo de pijama que virou tradição de família","sto"],["Atender a porta de pijama e fingir que está arrumada","esq"]],
+["Loja de plantas","Regando as plantas",["A planta que não morre nem com você","fal"],["Entrevista de rua: qual planta você já matou?","rua"],["A planta falando da dona que esquece de regar","voz"]],
+["Brinquedo infantil","Criança brincando",["O brinquedo que você teve e agora seu filho ganhou","sto"],["Uma criança de 4 anos contra o brinquedo","tes"],["Crianças explicando como o brinquedo funciona","rua"]],
+["Pão de queijo congelado","Tirando do forno",["Forno, airfryer e micro-ondas lado a lado","tes"],["Entrevista de rua: pão de queijo é café, lanche ou jantar?","rua"],["A visita que chega bem na hora que sai do forno","esq"]],
+["Seguro de celular","Celular quebrado e alívio",["A tela que quebra no dia do evento","pxs"],["Entrevista de rua: mostre a sua tela trincada","rua"],["O celular narrando a vida perigosa no bolso de trás","voz"]],
+["Bicicleta","Pedalando no pôr do sol",["7 dias trocando o carro pela bike","rot"],["Bike e carro no mesmo trajeto, com cronômetro","tes"],["Entrevista de rua: qual foi o último lugar que você foi pedalando?","rua"]],
+["Agência de viagem","Fotos de praia",["A primeira viagem sozinha, do medo até a chegada","sto"],["3 dias de viagem em 30 segundos","dec"],["Entrevista no aeroporto: pra onde você vai e por quê?","rua"]],
+["Desodorante","Passando no espelho",["24 horas de um dia cheio","tes"],["O abraço no fim do dia que ninguém quer dar","esq"],["Entrevista na saída da academia","rua"]],
+["Macarrão","Cozinhando o macarrão",["Receita com 3 ingredientes em 30 segundos","dec"],["Entrevista de rua: qual é o molho certo? Defenda","rua"],["O macarrão de domingo da nonna, recriado por você","sto"]],
+["Luminária","Ligando a luz do quarto",["O quarto antes e depois da luz certa","pxs"],["3 jeitos de deixar o vídeo bonito com uma luz só","fal"],["A lâmpada antiga se aposentando","voz"]],
+["Escola de idiomas","Aula com professor",["Pedir um café em outro idioma depois de um mês","tes"],["Entrevista de rua: diga uma frase em inglês","rua"],["Fingindo que entende o turista","esq"]],
+["Joias","Close no colar",["A joia que passou de mãe pra filha, e a história dela","sto"],["Uma joia em 3 ocasiões","rot"],["Entrevista de rua: qual joia tem história na sua família?","rua"]],
+["Água com gás","Bebendo no calor",["Teste cego: qual tem mais gás","tes"],["Entrevista de rua: água com gás, ama ou odeia?","rua"],["O refrigerante tentando te reconquistar","esq"]],
+["Mochila","Colocando nas costas",["Tudo o que cabe dentro, um item por plano","dec"],["A rotina de quem trabalha de qualquer lugar","rot"],["A mochila contando o que você esquece dentro dela","voz"]],
+["Clínica de estética","Procedimento na maca",["A profissional explicando enquanto faz","fal"],["Entrevista com as clientes na saída","rua"],["A cliente que voltou a gostar de se ver no espelho, contada por ela","sto"]],
+["Sabão de roupa","Roupa saindo da máquina",["O teste da mancha de café","tes"],["Quem separa as cores e quem joga tudo junto","dois"],["A meia perdida contando pra onde ela vai","voz"]],
+["Granola","Tigela de café da manhã",["Café da manhã pronto em 2 minutos","rot"],["Quanto tempo ela fica crocante no iogurte","tes"],["Entrevista de rua: quanto custa o seu café da manhã?","rua"]],
+["Coworking","Pessoas trabalhando no notebook",["Um dia inteiro trabalhando ali","rot"],["Entrevista com quem trabalha ali: o que você faz?","rua"],["Home office na cama e coworking, lado a lado","dois"]]
+];
+const C=["Sem mostrar o produto nos primeiros 5 segundos","Em 7 segundos","Sem falar nada, só texto e imagem","Pra quem odeia esse produto","Numa tomada só, sem corte","Com alguém mais velho da sua família","Começando pelo final","Como se fosse notícia urgente","Sem falar o nome do produto","Num lugar inesperado, fora de casa","Com humor","Pra quem nunca ouviu falar da marca","Contando um erro seu","Com uma pergunta no gancho","Como uma série de 3 episódios","Do ponto de vista de um objeto","Com só 3 cortes","Pra uma criança entender","Como anúncio de 15 segundos","Usando um áudio em alta"];
+
+const $=s=>document.querySelector(s);
+let bag=[],cbag=[],cur=0,curC=0,chOn=true,spinning=false;
+function pick(a,n){if(!a.length){for(let i=0;i<n;i++)a.push(i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}return a.pop()}
+
+const cards=[...document.querySelectorAll('.card')];
+const ph=["Toque pra ver o que todo mundo faria","Toque pra revelar","Toque pra revelar","Toque pra revelar"];
+function reset(){cards.forEach((c,i)=>{c.classList.remove('up');c.classList.add('down');c.querySelector('.txt').textContent=ph[i];const f=c.querySelector('.fmt');if(f)f.remove()})}
+function flip(i){const c=cards[i];if(!c||c.classList.contains('up'))return;const d=D[cur],v=i===0?[d[1],null]:d[i+1];c.classList.remove('down');c.classList.add('up');c.querySelector('.txt').textContent=v[0];if(v[1]){const s=document.createElement('span');s.className='fmt';s.textContent=F[v[1]];c.append(s)}}
+function next(){const i=cards.findIndex(c=>!c.classList.contains('up'));if(i>=0)flip(i)}
+cards.forEach((c,i)=>c.addEventListener('click',()=>{for(let k=0;k<=i;k++)flip(k)}));
+
+function newCh(){curC=pick(cbag,C.length);$('#ch').textContent=C[curC]}
+function draw(){if(spinning)return;spinning=true;reset();const b=$('#brand');b.classList.add('spin');let n=0;const iv=setInterval(()=>{b.textContent=D[Math.floor(Math.random()*D.length)][0];if(++n>11){clearInterval(iv);cur=pick(bag,D.length);b.textContent=D[cur][0];b.classList.remove('spin');if(chOn)newCh();spinning=false;start(true)}},75)}
+$('#draw').onclick=draw;
+$('#newCh').onclick=()=>{if(!chOn)tog();else newCh()};
+function tog(){chOn=!chOn;$('#tag').classList.toggle('off',!chOn);$('#togCh').textContent=chOn?'Tirar desafio':'Pôr desafio';if(chOn)newCh();else $('#ch').textContent='Sem desafio nesta rodada'}
+$('#togCh').onclick=tog;
+
+/* tempo */
+let total=60,left=60,run=false,last=0,raf=0,ac=null;
+const clock=$('#clock'),fill=$('#fill'),topEl=$("#top"),play=$('#play');
+const fmt=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function paint(){clock.textContent=fmt(left);fill.style.transform='scaleX('+(left/total)+')';clock.classList.toggle('zero',left<=0)}
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.22].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=t?880:660;g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.16,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.4);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.45)})}catch(e){}}
+function tick(t){if(!run)return;left=Math.max(0,left-(t-last)/1000);last=t;paint();if(left<=0){run=false;play.textContent='Começar';topEl.classList.remove('done');void topEl.offsetWidth;topEl.classList.add('done');clock.textContent='Tempo!';beep();return}raf=requestAnimationFrame(tick)}
+function start(fresh){if(fresh||left<=0)left=total;run=true;topEl.classList.remove('done');play.textContent='Pausar';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
+function pause(){run=false;cancelAnimationFrame(raf);play.textContent=left>0&&left<total?'Continuar':'Começar'}
+play.onclick=()=>run?pause():start(false);
+document.querySelectorAll('.chip[data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip[data-s]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');total=+b.dataset.s;run=false;cancelAnimationFrame(raf);left=total;play.textContent='Começar';topEl.classList.remove('done');paint()});
+
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='Space'){e.preventDefault();draw()}else if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='t'||e.key==='T'){run?pause():start(false)}});
+
+$('#brand').textContent=D[0][0];$('#ch').textContent=C[0];paint();
+})();
+</script>
+
+</body></html>
