@@ -17,11 +17,11 @@ type Item = {
 };
 type Tarefa = { id: string; texto: string; feito: boolean };
 
-// Paleta da Lara: bege quente de fundo, terracota de ação, cartões brancos e etiquetas pastel.
+// Paleta da Lara: fundo cinza clarinho neutro (o bege puxava pro rosa), terracota de ação, cartões brancos e etiquetas pastel.
 const CSS = `
-.lat{--bg:light-dark(#FFF8F2,#1a1614);--card:light-dark(#ffffff,#26201d);--ink:light-dark(#1B1B1B,#f4ece6);--mute:light-dark(#6f655e,#b3a79f);--line:light-dark(#F0E6DC,#3a312c);--soft:light-dark(#FBF1E8,#2f2723);
+.lat{--bg:light-dark(#F4F3EF,#18181a);--card:light-dark(#ffffff,#232326);--ink:light-dark(#1B1B1B,#f1f1f2);--mute:light-dark(#68686b,#a9a9ad);--line:light-dark(#ECEAE5,#343438);--soft:light-dark(#F3F2EE,#2c2c30);
 --acao:light-dark(#C8441A,#f08a5d);--acao-forte:light-dark(#A3360F,#f6a380);--acao-leve:light-dark(#FFE9DC,#4a2a1c);--ok:light-dark(#2f7d4f,#7fd0a0);--ok-leve:light-dark(#E4F3E8,#213a2b);
---sombra:0 1px 2px rgba(60,30,10,.04),0 6px 18px rgba(60,30,10,.06);
+--sombra:0 1px 2px rgba(20,20,20,.04),0 6px 18px rgba(20,20,20,.05);
 color-scheme:light dark;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--lat-corpo),system-ui,sans-serif;font-size:15px;line-height:1.45;padding:22px 14px 56px;cursor:auto}
 .lat *{box-sizing:border-box;min-width:0}
 .lat .band{max-width:540px;margin:0 auto}
@@ -51,7 +51,7 @@ color-scheme:light dark;min-height:100vh;background:var(--bg);color:var(--ink);f
 .lat .lista{margin-top:4px}
 .lat .t{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);animation:lat-sobe .25s ease both}
 .lat .t:last-child{border-bottom:0}
-.lat .chk{all:unset;box-sizing:border-box;cursor:pointer;width:26px;height:26px;border-radius:50%;border:2px solid light-dark(#E3D3C4,#5a4b42);display:grid;place-items:center;font-size:14px;font-weight:800;color:transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.lat .chk{all:unset;box-sizing:border-box;cursor:pointer;width:26px;height:26px;border-radius:50%;border:2px solid light-dark(#D9D6CF,#55555a);display:grid;place-items:center;font-size:14px;font-weight:800;color:transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
 .lat .chk:hover{border-color:var(--acao)}
 .lat .chk:active{transform:scale(.88)}
 .lat .chk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
