@@ -91,6 +91,8 @@ color-scheme:light dark;min-height:100vh;background:var(--bg);color:var(--ink);f
 .lat details ol{margin-top:8px}
 .lat .link{all:unset;cursor:pointer;font-size:12px;font-weight:500;color:var(--mute);text-decoration:underline;margin:6px 8px}
 .lat .sync{font-size:12px;color:var(--mute);margin:26px 4px 0;min-height:18px;text-align:center}
+.lat.mini{padding:14px 10px 40px}
+.lat.mini .band{zoom:.84}
 @keyframes lat-sobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lat *{animation:none!important;transition:none!important}}
 @media (max-width:300px){.lat .resumo{grid-template-columns:1fr 1fr}.lat .det{padding-left:14px}}
@@ -129,6 +131,7 @@ export default function Lateral() {
   const [salvando, setSalvando] = useState(false);
   const [texto, setTexto] = useState("");
   const [agora, setAgora] = useState<{ oi: string; data: string } | null>(null);
+  const [mini, setMini] = useState(false);
   const gravando = useRef(0);
   const mudancas = useRef(0);
 
@@ -163,6 +166,8 @@ export default function Lateral() {
     // a chave e a hora vêm do navegador, não do servidor
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setChave(k);
+    // dentro da lateral do navegador (extensão) o painel fica menorzinho; no celular e na aba, tamanho normal
+    setMini(window.self !== window.top);
     relogioTexto();
     if (!k) return setErro("Link sem a chave certa. Abre pelo link que o Claude te mandou.");
     carregar(k);
@@ -292,7 +297,7 @@ export default function Lateral() {
   );
 
   return (
-    <main className="lat">
+    <main className={mini ? "lat mini" : "lat"}>
       <style>{CSS}</style>
       <div className="band">
         <p className="data">{agora?.data ?? " "}</p>
