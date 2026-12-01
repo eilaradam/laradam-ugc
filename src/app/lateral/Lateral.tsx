@@ -118,7 +118,7 @@ const LOGOS: [RegExp, string][] = [
   [/meta one/, "meta-one"], [/\bolx\b/, "olx"], [/opera air/, "opera"], [/pollo/, "pollo"],
   [/shopping dos lustres/, "shopping-dos-lustres"], [/vb camisetas/, "vb-camisetas"], [/voice cursor/, "voice-cursor"], [/zap imoveis/, "zap"],
   [/brinox/, "brinox"], [/pharmapele/, "pharmapele"], [/chico rei/, "chico-rei"], [/avora/, "avora"],
-  [/caixa tomada/, "caixa-tomada"], [/sleepo/, "sleepo"],
+  [/caixa tomada/, "caixa-tomada"], [/sleepo/, "sleepo"], [/escola da nuvem/, "escola-da-nuvem"],
 ];
 const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const logoDe = (nome: string) => {
