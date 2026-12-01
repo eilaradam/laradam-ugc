@@ -65,7 +65,9 @@ color-scheme:light dark;min-height:100vh;background:var(--bg);color:var(--ink);f
 .lat .v{background:var(--card);border-radius:18px;box-shadow:var(--sombra);overflow:hidden;animation:lat-sobe .3s ease both}
 .lat .row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr) 14px;gap:12px;align-items:center;width:100%;padding:12px}
 .lat .row:focus-visible{outline:2px solid var(--acao);outline-offset:-2px;border-radius:18px}
-.lat .bola{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--lat-titulo),system-ui,sans-serif;font-weight:800;font-size:16px;background:var(--b);color:var(--f)}
+.lat .bola{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--lat-titulo),system-ui,sans-serif;font-weight:800;font-size:16px;background:var(--b);color:var(--f);overflow:hidden}
+.lat .bola.logo{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.lat .bola img{width:100%;height:100%;object-fit:contain;display:block}
 .lat .marca{font-weight:700;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .lat .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .lat .tag{font-size:12px;font-weight:500;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--mute);white-space:nowrap}
@@ -107,6 +109,20 @@ const tom = (nome: string) => {
   for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) % 360;
   return h;
 };
+// Logo de cada marca (arquivos em /public/logos). A regra procura no nome da entrega, sem acento e em minúsculas.
+// Marca nova: salva o logo em public/logos/<nome>.png e acrescenta uma linha aqui. Sem logo, fica a inicial.
+const LOGOS: [RegExp, string][] = [
+  [/acao da cidadania|contra (a )?fome/, "acao-da-cidadania"], [/andorinha/, "andorinha"], [/\barq\b/, "arq"],
+  [/bradesco/, "bradesco"], [/brussels/, "brussels"], [/descorcha/, "descorcha"], [/\beos\b/, "eos"],
+  [/hinoter/, "hinoter"], [/hoomy/, "hoomy"], [/infinite ?pay/, "infinitepay"], [/i ?wanna ?sleep/, "iwannasleep"],
+  [/meta one/, "meta-one"], [/\bolx\b/, "olx"], [/opera air/, "opera"], [/pollo/, "pollo"],
+  [/shopping dos lustres/, "shopping-dos-lustres"], [/vb camisetas/, "vb-camisetas"], [/voice cursor/, "voice-cursor"], [/zap imoveis/, "zap"],
+];
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const logoDe = (nome: string) => {
+  const n = semAcento(nome);
+  return LOGOS.find(([re]) => re.test(n))?.[1] ?? null;
+};
 const inicial = (nome: string) => (nome.replace(/[^\p{L}\p{N}]/gu, "")[0] ?? "•").toUpperCase();
 const NOME_TIPO: Record<string, string> = { roteiro: "Roteiro", conteudo: "Vídeo", postar: "Postar", espera_roteiro: "Aprov. roteiro", espera_video: "Aprov. vídeo" };
 const BOTAO: Record<string, string> = { roteiro: "✓ Entreguei o roteiro", conteudo: "✓ Entreguei o vídeo", postar: "✓ Postei", espera_roteiro: "✓ Marca aprovou o roteiro", espera_video: "✓ Marca aprovou o vídeo" };
@@ -132,6 +148,7 @@ export default function Lateral() {
   const [texto, setTexto] = useState("");
   const [agora, setAgora] = useState<{ oi: string; data: string } | null>(null);
   const [mini, setMini] = useState(false);
+  const [semLogo, setSemLogo] = useState<Record<string, true>>({});
   const gravando = useRef(0);
   const mudancas = useRef(0);
 
@@ -242,11 +259,16 @@ export default function Lateral() {
     const n = x.prazo ? dias(hoje, x.prazo) : null;
     const nome = x.nome.replace(/\s+/g, " ").trim();
     const h = tom(x.cliente || nome);
+    const logo = logoDe(nome);
+    const comLogo = !!logo && !semLogo[logo];
     return (
       <li key={x.id} className="v">
         <button type="button" className="row" aria-expanded={aberto === x.id} onClick={() => setAberto(aberto === x.id ? null : x.id)}>
-          <span className="bola" aria-hidden="true" style={{ ["--b" as string]: `light-dark(hsl(${h} 70% 91%),hsl(${h} 30% 26%))`, ["--f" as string]: `light-dark(hsl(${h} 45% 32%),hsl(${h} 60% 84%))` }}>
-            {x.destaque ? "★" : inicial(nome)}
+          <span className={comLogo ? "bola logo" : "bola"} aria-hidden="true" style={{ ["--b" as string]: `light-dark(hsl(${h} 70% 91%),hsl(${h} 30% 26%))`, ["--f" as string]: `light-dark(hsl(${h} 45% 32%),hsl(${h} 60% 84%))` }}>
+            {comLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/logos/${logo}.png`} alt="" loading="lazy" onError={() => setSemLogo((o) => ({ ...o, [logo!]: true }))} />
+            ) : x.destaque ? "★" : inicial(nome)}
           </span>
           <span>
             <span className="marca" style={{ display: "block" }}>{nome}</span>
