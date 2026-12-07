@@ -50,8 +50,8 @@ function Player({ v, fechar }: { v: Video; fechar: () => void }) {
 
 export default function FrancalApp() {
   const [tocando, setTocando] = useState<Video | null>(null);
-  const [casa, setCasa] = useState(20);
-  const [stand, setStand] = useState(8);
+  const [casa, setCasa] = useState(0);
+  const [stand, setStand] = useState(0);
   const [ganchos, setGanchos] = useState(0);
 
   const pCasa = precoPacote("tradicional");
@@ -149,8 +149,8 @@ export default function FrancalApp() {
         <Sec n="07" t="Conta do ano" id="conta">
           <p className="fp-txt">Quantos conteúdos vocês esperam contratar no ano. Cada conteúdo é um vídeo entregue, editado e pronto pra anúncio.</p>
           <div className="fp-conta">
-            <div className="fp-conta-l"><div><b>Conteúdos gravados em casa</b><small>{brl(FR_PRECO.tradicional)} cada</small></div><Step v={casa} set={setCasa} label="conteúdos gravados em casa" /><span>{brl(tCasa)}</span></div>
-            <div className="fp-conta-l"><div><b>Conteúdos gravados no stand</b><small>{brl(FR_PRECO.presencial)} cada</small></div><Step v={stand} set={setStand} label="conteúdos gravados no stand" /><span>{brl(tStand)}</span></div>
+            <div className="fp-conta-l"><div><b>Conteúdos gravados em casa</b><small>{brl(FR_PRECO.tradicional)} cada</small></div><Step v={casa} set={setCasa} label="conteúdos gravados em casa" /><span>{casa ? brl(tCasa) : "—"}</span></div>
+            <div className="fp-conta-l"><div><b>Conteúdos gravados no stand</b><small>{brl(FR_PRECO.presencial)} cada</small></div><Step v={stand} set={setStand} label="conteúdos gravados no stand" /><span>{stand ? brl(tStand) : "—"}</span></div>
             <div className="fp-conta-l"><div><b>Ganchos extras <em>opcional</em></b><small>{brl(FR_PRECO.gancho)} cada · outra abertura pro mesmo vídeo</small></div><Step v={ganchos} set={setGanchos} label="ganchos extras" /><span>{ganchos ? brl(tGanchos) : "—"}</span></div>
             <div className="fp-conta-tot">
               <div><small>Total do ano</small><b className="font-display">{brl(total)}</b></div>
