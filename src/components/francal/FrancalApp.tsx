@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Infinity as InfinityIcon, Minus, Play, Plus, X } from "lucide-react";
+import { ArrowRight, Check, Download, Infinity as InfinityIcon, Minus, Play, Plus, X } from "lucide-react";
 import {
   FR_CICLO, FR_ENTENDEMOS, FR_FAIXAS, FR_FAQ, FR_FORMATOS, FR_HERO_VIDEOS, FR_MARCAS, FR_MINIMO, FR_NICHOS,
-  FR_GANCHO, FR_NUMEROS, FR_PACOTE, FR_VERSOES, FR_PROCESSO, FR_VIDEOS, FR_WHATS_NUM, precoPorVolume, type Video,
+  FR_GANCHO, FR_IDEIAS, FR_NUMEROS, FR_PASSOS, FR_VALIDADE, FR_PACOTE, FR_VERSOES, FR_PROCESSO, FR_VIDEOS, FR_WHATS_NUM, precoPorVolume, type Video,
 } from "@/data/francal";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -95,10 +95,11 @@ export default function FrancalApp() {
             <a href="#exemplos">Exemplos</a>
             <a href="#pacotes">Pacotes</a>
             <a href="#valores">Valores</a>
+            <a href="#ideias">Ideias</a>
             <a href="#simulador">Simulador</a>
             <a href="#painel">Painel</a>
           </nav>
-          <a href={zapGeral} target="_blank" rel="noopener" className="fx-btn sm" data-track="francal_nav_whatsapp">Falar com a Lara</a>
+          <div className="fx-nav-acoes"><button type="button" className="fx-nav-pdf" onClick={() => window.print()} data-track="francal_nav_pdf"><Download className="w-4 h-4" /> PDF</button><a href={zapGeral} target="_blank" rel="noopener" className="fx-btn sm" data-track="francal_nav_whatsapp">Falar com a Lara</a></div>
         </div>
       </header>
 
@@ -152,10 +153,11 @@ export default function FrancalApp() {
           <div className="fx-forms">
             {FR_FORMATOS.map((f) => (
               <article key={f.id} className="fx-form">
-                <div className="fx-form-vid">{f.src
-                  ? <video src={f.src} poster={f.poster} muted loop playsInline autoPlay preload="none" />
-                  // eslint-disable-next-line @next/next/no-img-element
-                  : <img src={f.poster} alt="" loading="lazy" />}</div>
+                <div className="fx-form-vid">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.poster} alt="" loading="lazy" />
+                  {f.src && <video src={f.src} poster={f.poster} muted loop playsInline autoPlay preload="none" />}
+                </div>
                 <div className="fx-form-txt">
                   <span className="fx-onde">{f.onde}</span>
                   <h3 className="font-display">{f.nome}</h3>
@@ -320,6 +322,25 @@ export default function FrancalApp() {
         </div>
       </section>
 
+      {/* IDEIAS POR EXPOSITOR */}
+      <section id="ideias" className="fx-sec alt">
+        <div className="fx-wrap">
+          <Kicker>Ideias prontas</Kicker>
+          <h2 className="font-display">Como começaríamos com os expositores que já entraram</h2>
+          <p className="fx-sub">Os vídeos falam com quem compra no B2B: lojista, comprador e distribuidor. Três ganchos de exemplo pra cada um.</p>
+          <div className="fx-ideias">
+            {FR_IDEIAS.map((x) => (
+              <article key={x.marca} className="fx-ideia">
+                <h3 className="font-display">{x.marca}</h3>
+                <p className="fx-ideia-ctx">{x.contexto}</p>
+                <div className="fx-ideia-fmt"><span>Formato sugerido</span>{x.formato}</div>
+                <ol>{x.ganchos.map((g, i) => <li key={g}><b>Gancho {i + 1}</b>“{g}”</li>)}</ol>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* CICLO */}
       <section className="fx-sec">
         <div className="fx-wrap">
@@ -396,9 +417,14 @@ export default function FrancalApp() {
       <section className="fx-final">
         <div className="fx-wrap">
           <h2 className="font-display">Bora colocar creators em todos os expositores de 2027?</h2>
-          <p>A gente ajusta formato e volume com vocês antes de fechar.</p>
-          <a href={zapGeral} target="_blank" rel="noopener" className="fx-btn grande" data-track="francal_final_whatsapp">Falar com a Lara no WhatsApp <ArrowRight className="w-4 h-4" /></a>
-          <small>Lara Dam · UGC e creators · ugc.laradam.com</small>
+          <ol className="fx-passos">
+            {FR_PASSOS.map((p, i) => <li key={p.t}><span className="font-display">{i + 1}</span><b>{p.t}</b><small>{p.d}</small></li>)}
+          </ol>
+          <div className="fx-final-cta">
+            <a href={zapGeral} target="_blank" rel="noopener" className="fx-btn grande" data-track="francal_final_whatsapp">Falar com a Lara no WhatsApp <ArrowRight className="w-4 h-4" /></a>
+            <button type="button" className="fx-btn grande contorno" onClick={() => window.print()} data-track="francal_pdf"><Download className="w-4 h-4" /> Baixar proposta em PDF</button>
+          </div>
+          <small>Proposta válida até {FR_VALIDADE} · Lara Dam · UGC e creators · ugc.laradam.com</small>
         </div>
       </section>
       {tocando && <Player v={tocando} fechar={() => setTocando(null)} />}

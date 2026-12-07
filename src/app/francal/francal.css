@@ -283,3 +283,73 @@ button.fx-vbox{display:block;width:100%;height:auto;position:relative}
 .fx-ver-card li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
 .fx-ver-card li svg{color:var(--teal);flex:none;margin-top:3px}
 .fx-ver-card small{display:block;text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+
+/* ideias */
+.fx-ideias{display:grid;gap:16px;margin-top:36px}
+@media (min-width:900px){.fx-ideias{grid-template-columns:repeat(3,1fr)}}
+.fx-ideia{background:#fff;border:1px solid var(--linha);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column}
+.fx-ideia h3{font-size:26px;font-weight:800}
+.fx-ideia-ctx{font-size:15px;color:var(--navy2);margin-top:6px}
+.fx-ideia-fmt{margin-top:16px;font-size:14px;line-height:1.5;background:var(--teal2);color:var(--navy);border-radius:12px;padding:12px 14px}
+.fx-ideia-fmt span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:2px}
+.fx-ideia ol{display:grid;gap:12px;margin-top:18px}
+.fx-ideia li{font-size:16px;line-height:1.45;font-weight:600;color:var(--navy);padding-left:14px;border-left:3px solid var(--tealc)}
+.fx-ideia li b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+
+/* passos + pdf */
+.fx-passos{display:grid;gap:14px;max-width:880px;margin:36px auto 34px;text-align:left}
+@media (min-width:760px){.fx-passos{grid-template-columns:repeat(3,1fr)}}
+.fx-passos li{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px}
+.fx-passos li span{display:inline-flex;width:34px;height:34px;border-radius:99px;background:var(--tealc);color:var(--navy);font-weight:800;align-items:center;justify-content:center}
+.fx-passos li b{display:block;font-size:18px;margin-top:12px}
+.fx-passos li small{display:block;font-size:14px;color:#AEB6C8;margin-top:4px}
+.fx-final-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.fx-btn.contorno{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}
+.fx-btn.contorno:hover{background:rgba(255,255,255,.08)}
+.fx-nav-acoes{display:flex;align-items:center;gap:14px}
+.fx-nav-pdf{display:none;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#AEB6C8}
+.fx-nav-pdf:hover{color:#fff}
+@media (min-width:700px){.fx-nav-pdf{display:inline-flex}}
+
+/* impressão / PDF */
+@media print{
+  @page{size:A4;margin:12mm}
+  .fx{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .fx-nav,.fx-hero-vids,.fx-chips,.fx-step button,.fx-final-cta,.fx-sim-tot .fx-btn,.fx-pac-card .fx-btn,.fx-ver-card .fx-btn,.fx-modal,.fx-faq-i button svg,.fx-play{display:none!important}
+  .fx-hero-in{grid-template-columns:1fr;padding:32px 0}
+  .fx-marquee>div{animation:none;flex-wrap:wrap;justify-content:center;width:auto;gap:12px 28px}
+  .fx-marquee{mask-image:none}
+  .fx-sec,.fx-pacote{padding:32px 0}
+  .fx-galeria{grid-template-columns:repeat(5,1fr)!important;gap:8px}
+  .fx-ent-c,.fx-form,.fx-vcard,.fx-ideia,.fx-pac-card,.fx-ver-card,.fx-tabela,.fx-sim,.fx-ciclo li,.fx-mock,.fx-passos li{break-inside:avoid}
+  .fx-pacote,#painel,.fx-final{break-before:page}
+  .fx-form-vid video{display:none}
+}
+.fx-form-vid{position:relative}
+.fx-form-vid video{position:absolute;inset:0}
+@media print{
+  .fx-marquee b:nth-child(n+13){display:none}
+  .fx h2,.fx-kicker,.fx-sub{break-after:avoid}
+  .fx-ent{grid-template-columns:repeat(4,1fr)}
+  .fx-forms,.fx-ideias{grid-template-columns:repeat(2,1fr)}
+  .fx-ideias{grid-template-columns:repeat(3,1fr)}
+  .fx-ver-in,.fx-pac-in{grid-template-columns:1.1fr .9fr;gap:28px}
+  .fx-sim{grid-template-columns:1fr 240px}
+  .fx-painel-in,.fx-faq-in{grid-template-columns:1fr 1fr;gap:28px}
+  .fx-ciclo{grid-template-columns:repeat(4,1fr)}
+  .fx-passos{grid-template-columns:repeat(3,1fr)}
+  .fx-form{grid-template-columns:110px 1fr;gap:14px;padding:14px}
+  .fx-form h3{font-size:20px}
+  .fx h2{font-size:30px}
+  .fx-pac-txt h2{font-size:40px}
+  .fx-hero h1{font-size:40px}
+  .fx-pac-preco{font-size:46px}
+  .fx-sim-tot>div{font-size:34px}
+  .fx-pacote,#painel,.fx-final{break-before:auto}
+}
+@media print{
+  .fx-kicker{display:flex;break-after:avoid;page-break-after:avoid}
+  .fx-hero-cta{display:none!important}
+  .fx-hook-row b{font-size:10px;white-space:nowrap;flex-basis:40%}
+  .fx-sec>.fx-wrap>h2+*,.fx-sec>.fx-wrap>.fx-sub+*{break-before:avoid}
+}

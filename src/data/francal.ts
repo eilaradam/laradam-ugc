@@ -131,3 +131,44 @@ export const FR_FAQ = [
   { q: "E feira fora de São Paulo ou com mais dias?", a: "As feiras da Francal são em São Paulo e já estão na base. Para outros lugares ou mais dias de captação, montamos o valor junto." },
   { q: "Dá pra juntar vários expositores no mesmo evento?", a: "Sim, e é o que recomendamos: um pacote por feira juntando os clientes de vocês, pra otimizar creators, logística e custo." },
 ];
+
+// Ideias prontas pros expositores que o Jackson citou na reunião. Público B2B: lojista, comprador, distribuidor.
+export const FR_IDEIAS = [
+  {
+    marca: "Molim",
+    contexto: "Fábrica com linhas licenciadas, que leva lançamentos pra feira.",
+    formato: "Pacote Expositor, presencial no showroom (março e abril) e rodando 2 a 3 meses antes da feira.",
+    ganchos: [
+      "Lojista: os personagens que as crianças vão pedir em 2027 já estão aqui.",
+      "Entrei no showroom da Molim antes da feira. Olha o que vem por aí.",
+      "Se a sua loja vende material escolar, salva esse vídeo antes da feira.",
+    ],
+  },
+  {
+    marca: "Leonora",
+    contexto: "Distribuidora grande de material escolar do Sul.",
+    formato: "Pacote 6 Versões com envio de produto, falando com papelarias e revendas.",
+    ganchos: [
+      "Vai abastecer a papelaria pra volta às aulas? Começa por aqui.",
+      "Uma professora abrindo o kit que chega na sua loja.",
+      "O que não pode faltar na prateleira em janeiro.",
+    ],
+  },
+  {
+    marca: "Bolsas e mochilas",
+    contexto: "A marca de bolsas e mochilas que acabou de entrar.",
+    formato: "Pacote 6 Versões com uma mãe ou estudante, mais um vídeo pós-feira.",
+    ganchos: [
+      "Mochila que aguenta o ano letivo inteiro? Testei.",
+      "Lojista: essa é a coleção que as mães vão procurar na sua loja.",
+      "Passou no nosso stand e não fechou pedido? Ainda dá tempo.",
+    ],
+  },
+];
+
+export const FR_VALIDADE = "31/01/2027"; // SUGESTÃO: confirmar com a Lara
+export const FR_PASSOS = [
+  { t: "Vocês aprovam", d: "Formato e valores pro planejamento de 2027." },
+  { t: "Contrato anual", d: "Valores fixos pro ano, com uso sem prazo em contrato." },
+  { t: "Primeiro briefing", d: "Em janeiro, com os expositores que já entraram." },
+];
