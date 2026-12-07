@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy, Download, Infinity as InfinityIcon, Minus, Play, Plus, X } from "lucide-react";
 import {
-  FR_CICLO, FR_ENTENDEMOS, FR_FAIXAS, FR_FAQ, FR_FORMATOS, FR_GANCHO, FR_HERO_VIDEOS, FR_IDEIAS, FR_MARCAS, FR_NICHOS,
+  FR_CICLO, FR_ENTENDEMOS, FR_FAIXAS, FR_FAQ, FR_FORMATOS, FR_GANCHO, FR_HERO_VIDEOS, FR_MARCAS, FR_NICHOS,
   FR_NUMEROS, FR_PACOTE, FR_PASSOS, FR_PROCESSO, FR_VALIDADE, FR_VIDEOS, FR_WHATS_NUM, precoPorVolume, type Video,
 } from "@/data/francal";
 
@@ -111,8 +111,7 @@ export default function FrancalApp() {
           <nav>
             <a href="#exemplos">Exemplos</a>
             <a href="#pacote">Pacote</a>
-                        <a href="#ideias">Ideias</a>
-            <a href="#planilha">Planilha</a>
+                                    <a href="#planilha">Planilha</a>
             <a href="#painel">Painel</a>
           </nav>
           <div className="fx-nav-acoes"><button type="button" className="fx-nav-pdf" onClick={() => window.print()} data-track="francal_nav_pdf"><Download className="w-4 h-4" /> PDF</button><a href={zapGeral} target="_blank" rel="noopener" className="fx-btn sm" data-track="francal_nav_whatsapp">Falar com a Lara</a></div>
@@ -310,25 +309,6 @@ export default function FrancalApp() {
           <div className="fx-acoes">
             <button type="button" className="fx-btn" onClick={copiar} data-track="francal_planilha_copiar">{copiado ? <><Check className="w-4 h-4" /> Copiado</> : <><Copy className="w-4 h-4" /> Copiar pro Excel ou Google Sheets</>}</button>
             <a href={zapLink(resumo)} target="_blank" rel="noopener" className="fx-link" data-track="francal_planilha_whatsapp">Mandar a planilha pra Lara →</a>
-          </div>
-        </div>
-      </section>
-
-      {/* IDEIAS POR EXPOSITOR */}
-      <section id="ideias" className="fx-sec alt">
-        <div className="fx-wrap">
-          <Kicker>Ideias prontas</Kicker>
-          <h2 className="font-display">Como começaríamos com os expositores que já entraram</h2>
-          <p className="fx-sub">Os vídeos falam com quem compra no B2B: lojista, comprador e distribuidor. Três ganchos de exemplo pra cada um.</p>
-          <div className="fx-ideias">
-            {FR_IDEIAS.map((x) => (
-              <article key={x.marca} className="fx-ideia">
-                <h3 className="font-display">{x.marca}</h3>
-                <p className="fx-ideia-ctx">{x.contexto}</p>
-                <div className="fx-ideia-fmt"><span>Formato sugerido</span>{x.formato}</div>
-                <ol>{x.ganchos.map((g, i) => <li key={g}><b>Gancho {i + 1}</b>“{g}”</li>)}</ol>
-              </article>
-            ))}
           </div>
         </div>
       </section>
