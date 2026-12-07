@@ -94,7 +94,7 @@ export const FR_MINIMO = 10;
 export const FR_FAIXAS = [
   { faixa: "10 a 19", min: 10, tradicional: 500, presencial: 690 },
   { faixa: "20 a 49", min: 20, tradicional: 450, presencial: 640 },
-  { faixa: "50 ou mais", min: 50, tradicional: 400, presencial: 600 },
+  { faixa: "50 ou mais", min: 50, tradicional: 450, presencial: 600 }, // mínimo do tradicional: R$ 450 (Lara, 07/12)
 ];
 export const precoPorVolume = (qtd: number, tipo: "tradicional" | "presencial") => {
   const f = [...FR_FAIXAS].reverse().find((x) => qtd >= x.min) ?? FR_FAIXAS[0];
