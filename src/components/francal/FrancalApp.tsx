@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check, Infinity as InfinityIcon, Minus, Play, Plus, X } from "lucide-react";
 import {
   FR_CICLO, FR_ENTENDEMOS, FR_FAIXAS, FR_FAQ, FR_FORMATOS, FR_HERO_VIDEOS, FR_MARCAS, FR_MINIMO, FR_NICHOS,
@@ -24,31 +24,43 @@ function Step({ v, set, min = 0, passo = 1, label }: { v: number; set: (n: numbe
   );
 }
 
-function VideoCard({ v, ativo, onPlay }: { v: Video; ativo: boolean; onPlay: () => void }) {
-  const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => { if (!ativo) ref.current?.pause(); }, [ativo]);
+function VideoCard({ v, onPlay }: { v: Video; onPlay: () => void }) {
   return (
-    <figure className={`fx-vcard ${ativo ? "on" : ""}`}>
-      <div className="fx-vbox">
-        {ativo ? (
-          <video ref={ref} src={v.src} poster={v.poster} controls autoPlay playsInline />
-        ) : (
-          <button type="button" className="fx-vposter" onClick={onPlay} aria-label={`Assistir ${v.marca}`} data-track="francal_video_play">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={v.poster} alt="" loading="lazy" />
-            <span className="fx-play"><Play className="w-5 h-5" fill="currentColor" /></span>
-            <span className={`fx-vtag ${v.formato === "Presencial" ? "p" : ""}`}>{v.formato}</span>
-          </button>
-        )}
-      </div>
-      <figcaption><b>{v.marca}</b><small>{v.nicho}</small></figcaption>
+    <figure className="fx-vcard">
+      <button type="button" className="fx-vbox fx-vposter" onClick={onPlay} aria-label={`Assistir ${v.marca}: ${v.titulo}`} data-track="francal_video_play">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={v.poster} alt="" loading="lazy" />
+        <span className="fx-play"><Play className="w-5 h-5" fill="currentColor" /></span>
+        <span className={`fx-vtag ${v.formato === "Presencial" ? "p" : ""}`}>{v.formato}</span>
+      </button>
+      <figcaption><b>{v.marca}</b><small>{v.titulo}</small></figcaption>
     </figure>
+  );
+}
+
+function Player({ v, fechar }: { v: Video; fechar: () => void }) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") fechar(); };
+    window.addEventListener("keydown", esc);
+    const o = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = o; };
+  }, [fechar]);
+  return (
+    <div className="fx-modal" role="dialog" aria-modal="true" aria-label={`${v.marca}: ${v.titulo}`} onClick={fechar}>
+      <div className={`fx-modal-box ${v.tipo}`} onClick={(e) => e.stopPropagation()}>
+        {v.tipo === "mp4"
+          ? <video src={v.src} poster={v.poster} controls autoPlay playsInline />
+          : <iframe src={`https://www.instagram.com/p/${v.src}/embed/`} title={v.titulo} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />}
+      </div>
+      <div className="fx-modal-leg"><b>{v.marca}</b> · {v.titulo}</div>
+      <button type="button" className="fx-modal-x" onClick={fechar} aria-label="Fechar"><X className="w-5 h-5" /></button>
+    </div>
   );
 }
 
 export default function FrancalApp() {
   const [nicho, setNicho] = useState<(typeof FR_NICHOS)[number]>("Todos");
-  const [tocando, setTocando] = useState<string | null>(null);
+  const [tocando, setTocando] = useState<Video | null>(null);
   const [formato, setFormato] = useState(FR_PACOTE.formatos[0].id);
   const [faq, setFaq] = useState<number | null>(0);
 
@@ -138,7 +150,10 @@ export default function FrancalApp() {
           <div className="fx-forms">
             {FR_FORMATOS.map((f) => (
               <article key={f.id} className="fx-form">
-                <div className="fx-form-vid"><video src={f.src} poster={f.poster} muted loop playsInline autoPlay preload="none" /></div>
+                <div className="fx-form-vid">{f.src
+                  ? <video src={f.src} poster={f.poster} muted loop playsInline autoPlay preload="none" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  : <img src={f.poster} alt="" loading="lazy" />}</div>
                 <div className="fx-form-txt">
                   <span className="fx-onde">{f.onde}</span>
                   <h3 className="font-display">{f.nome}</h3>
@@ -166,9 +181,9 @@ export default function FrancalApp() {
             </div>
           </div>
           <div className="fx-galeria">
-            {lista.map((v) => <VideoCard key={v.src} v={v} ativo={tocando === v.src} onPlay={() => setTocando(v.src)} />)}
+            {lista.map((v) => <VideoCard key={v.src} v={v} onPlay={() => setTocando(v)} />)}
           </div>
-          <p className="fx-nota">Escolar, brinquedos e wellness: a rede tem mães, pais, professoras, famílias com crianças e creators fitness em São Paulo e no Brasil todo.</p>
+          <p className="fx-nota">Vídeos de creators da nossa rede em campanhas gerenciadas pelo time. Pra escolar, brinquedos e wellness temos mães, pais, professoras, famílias com crianças e creators fitness em São Paulo e no Brasil todo.</p>
         </div>
       </section>
 
@@ -349,7 +364,7 @@ export default function FrancalApp() {
           <small>Lara Dam · UGC e creators · ugc.laradam.com</small>
         </div>
       </section>
-      {tocando && <button type="button" className="fx-parar" onClick={() => setTocando(null)} aria-label="Parar vídeo"><X className="w-4 h-4" /></button>}
+      {tocando && <Player v={tocando} fechar={() => setTocando(null)} />}
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const FR_NUMEROS = [
   { b: "+100", t: "campanhas gerenciadas" },
 ];
 
-export const FR_MARCAS = ["Mercado Livre Experience", "ZAP Imóveis", "OLX", "Netshoes Run", "Shopee", "Bradesco", "InfinitePay", "Brinox", "Opera", "Chico Rei", "Wine", "Hostgator"];
+export const FR_MARCAS = ["Mercado Livre Experience", "Magalu", "ZAP Imóveis", "OLX", "Netshoes Run", "Brinox", "Copacol", "Frooty", "Little Duck", "Cama in Box", "Coza", "Sofá na Caixa"];
 
 // O que ouvimos na reunião. Mostra que a proposta foi feita pra eles.
 export const FR_ENTENDEMOS = [
@@ -19,27 +19,36 @@ export const FR_ENTENDEMOS = [
   { t: "Sem amarra de prazo", d: "Os contratos com os expositores são anuais. O vídeo precisa rodar quando a estratégia pedir, sem data travando." },
 ];
 
-export type Video = { src: string; poster: string; marca: string; nicho: string; formato: "Tradicional" | "Presencial" };
+// Só vídeos de OUTRAS creators da rede (portfólio de gestão + eventos). Nenhum vídeo da Lara.
+// mp4 = arquivo local (eventos). ig = reel do Instagram, abre o embed num modal; capa local em /capas-ig.
+export type Video = { tipo: "mp4" | "ig"; src: string; poster: string; marca: string; titulo: string; nicho: string; formato: "Tradicional" | "Presencial" };
 
-export const FR_NICHOS = ["Todos", "Feiras e eventos", "Wellness e suplementos", "Casa e produto", "Moda e acessórios", "Alimentação"] as const;
+export const FR_NICHOS = ["Todos", "Feiras e eventos", "Infantil e escolar", "Wellness e alimentação", "Casa e produto", "Varejo e marketplace"] as const;
+
+const ig = (code: string, marca: string, titulo: string, nicho: string): Video => ({ tipo: "ig", src: code, poster: `/capas-ig/${code}.webp`, marca, titulo, nicho, formato: "Tradicional" });
+const ev = (arq: string, marca: string, titulo: string): Video => ({ tipo: "mp4", src: `/eventos/videos/${arq}.mp4`, poster: `/eventos/videos/${arq}.jpg`, marca, titulo, nicho: "Feiras e eventos", formato: "Presencial" });
 
 export const FR_VIDEOS: Video[] = [
-  { src: "/eventos/videos/cama-in-box.mp4", poster: "/eventos/videos/cama-in-box.jpg", marca: "Cama in Box · Mercado Livre Experience", nicho: "Feiras e eventos", formato: "Presencial" },
-  { src: "/eventos/videos/frooty-netshoes.mp4", poster: "/eventos/videos/frooty-netshoes.jpg", marca: "Frooty · Netshoes Run", nicho: "Feiras e eventos", formato: "Presencial" },
-  { src: "/eventos/videos/zap-1.mp4", poster: "/eventos/videos/zap-1.jpg", marca: "ZAP Imóveis · Casa ZAP", nicho: "Feiras e eventos", formato: "Presencial" },
-  { src: "/eventos/videos/cama-2.mp4", poster: "/eventos/videos/cama-2.jpg", marca: "Cama in Box · stand", nicho: "Feiras e eventos", formato: "Presencial" },
-  { src: "/eventos/videos/olx-2.mp4", poster: "/eventos/videos/olx-2.jpg", marca: "OLX · ação em loja", nicho: "Feiras e eventos", formato: "Presencial" },
-  { src: "/entregas/creatinarosa-1.mp4", poster: "/entregas/creatinarosa-1.jpg", marca: "Creatina Rosa", nicho: "Wellness e suplementos", formato: "Tradicional" },
-  { src: "/entregas/verdurar-1.mp4", poster: "/entregas/verdurar-1.jpg", marca: "Verdurar", nicho: "Wellness e suplementos", formato: "Tradicional" },
-  { src: "/entregas/eumemo-1.mp4", poster: "/entregas/eumemo-1.jpg", marca: "eumemo", nicho: "Wellness e suplementos", formato: "Tradicional" },
-  { src: "/entregas/brinox-1.mp4", poster: "/entregas/brinox-1.jpg", marca: "Brinox", nicho: "Casa e produto", formato: "Tradicional" },
-  { src: "/entregas/eos-1.mp4", poster: "/entregas/eos-1.jpg", marca: "EOS", nicho: "Casa e produto", formato: "Tradicional" },
-  { src: "/entregas/shopee-1.mp4", poster: "/entregas/shopee-1.jpg", marca: "Shopee", nicho: "Casa e produto", formato: "Tradicional" },
-  { src: "/entregas/cygnuss-1.mp4", poster: "/entregas/cygnuss-1.jpg", marca: "Cygnuss", nicho: "Moda e acessórios", formato: "Tradicional" },
-  { src: "/entregas/chicorei-1.mp4", poster: "/entregas/chicorei-1.jpg", marca: "Chico Rei", nicho: "Moda e acessórios", formato: "Tradicional" },
-  { src: "/entregas/invisionlov-3.mp4", poster: "/entregas/invisionlov-3.jpg", marca: "Invision Lov", nicho: "Moda e acessórios", formato: "Tradicional" },
-  { src: "/entregas/voltavibe-1.mp4", poster: "/entregas/voltavibe-1.jpg", marca: "Volta Vibe", nicho: "Alimentação", formato: "Tradicional" },
-  { src: "/entregas/wine-1.mp4", poster: "/entregas/wine-1.jpg", marca: "Wine", nicho: "Alimentação", formato: "Tradicional" },
+  ev("cama-in-box", "Cama in Box", "Mercado Livre Experience"),
+  ev("frooty-netshoes", "Frooty", "Netshoes Run"),
+  ev("cama-2", "Cama in Box", "Stand na feira"),
+  ev("olx-2", "OLX", "Ação em loja"),
+  ig("DUjAJxnjdZe", "Little Duck", "Sofá de brincar", "Infantil e escolar"),
+  ig("DSXnRGlDQSH", "Little Duck", "Conheça a fábrica", "Infantil e escolar"),
+  ig("DLar1CxO9dY", "Magalu", "Papelaria", "Infantil e escolar"),
+  ig("DLaQPpTOuQ-", "Magalu", "Liquidação da Metade", "Infantil e escolar"),
+  ig("DSI1HbikZge", "Frooty", "Pós-corrida", "Wellness e alimentação"),
+  ig("DSBG8z5kbxf", "Frooty", "Na rotina", "Wellness e alimentação"),
+  ig("DUY_yYNCKRx", "Copacol", "Salada com frango", "Wellness e alimentação"),
+  ig("DIR8uSzPDE5", "Copacol", "Peixe na grelha", "Wellness e alimentação"),
+  ig("DUY_qQwAmRW", "Brinox", "5 motivos · Ceramiclife", "Casa e produto"),
+  ig("DTgWK53ErIb", "Brinox", "Panela que não gruda", "Casa e produto"),
+  ig("DbI8BXWgbXU", "Coza", "Cesto de lavanderia", "Casa e produto"),
+  ig("DbRTjSqhSH6", "Coza", "Linha Dry · geladeira", "Casa e produto"),
+  ig("DHmLuhpNWQt", "OLX", "A amiga que compra tudo", "Varejo e marketplace"),
+  ig("DLbE5YXp7nn", "Magalu", "Item no carrinho", "Varejo e marketplace"),
+  ig("DIcBndMP5DC", "ZAP Imóveis", "POV: a amiga exigente", "Varejo e marketplace"),
+  ig("DOZM18bj5kA", "OLX", "15 anos · cupons", "Varejo e marketplace"),
 ];
 
 export const FR_HERO_VIDEOS = ["/eventos/videos/hero-cama.mp4", "/eventos/videos/hero-frooty.mp4", "/eventos/videos/hero-zap.mp4"];
@@ -77,7 +86,7 @@ export const precoPorVolume = (qtd: number, tipo: "tradicional" | "presencial") 
 };
 
 export const FR_FORMATOS = [
-  { id: "tradicional", nome: "UGC tradicional", onde: "Na casa da creator", d: "O expositor manda o produto, a creator grava seguindo o roteiro e a gente entrega editado. Serve pra review, demonstração, unboxing e lançamento.", poster: "/entregas/brinox-1.jpg", src: "/entregas/brinox-1.mp4" },
+  { id: "tradicional", nome: "UGC tradicional", onde: "Na casa da creator", d: "O expositor manda o produto, a creator grava seguindo o roteiro e a gente entrega editado. Serve pra review, demonstração, unboxing e lançamento.", poster: "/capas-ig/DTgWK53ErIb.webp", src: "" },
   { id: "presencial", nome: "UGC presencial", onde: "No stand, na feira ou no showroom", d: "Creators de São Paulo gravando no local, com o produto e o movimento da feira. Ideal pra lançamento de coleção e cobertura de stand.", poster: "/eventos/videos/cama-in-box.jpg", src: "/eventos/videos/cama-in-box.mp4" },
 ];
 
