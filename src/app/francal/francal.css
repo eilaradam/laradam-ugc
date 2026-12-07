@@ -261,3 +261,6 @@ button.fx-vbox{display:block;width:100%;height:auto;position:relative}
 .fx-modal-leg b{color:#fff}
 .fx-modal-x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center}
 .fx-modal-x:hover{background:rgba(255,255,255,.22)}
+.fx-sim-l>div:first-child{position:relative;padding-left:40px}
+.fx-sim-n{position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:99px;background:var(--navy);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fx-sim-l small{display:block;margin-top:3px}

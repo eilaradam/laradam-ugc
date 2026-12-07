@@ -80,7 +80,7 @@ export default function FrancalApp() {
   const fmt = FR_PACOTE.formatos.find((f) => f.id === formato)!;
   const [nCreators, nVideos] = formato === "2x3" ? [2, 3] : [3, 2];
 
-  const resumo = `Oi Lara! Fiz a simulação de 2027 na proposta da Francal:\n\n• Pacote Expositor: ${expos} expositor(es) × ${brl(FR_PACOTE.preco)} = ${brl(tPac)}\n• UGC tradicional: ${trad} conteúdos × ${brl(uTrad)} = ${brl(tTrad)}\n• UGC presencial: ${pres} conteúdos × ${brl(uPres)} = ${brl(tPres)}\n\nTotal previsto: ${brl(total)} (${videosTotal} vídeos)`;
+  const resumo = `Oi Lara! Montei o orçamento de 2027 na proposta da Francal:\n\n• Pacote Expositor: ${expos} expositor(es) × ${brl(FR_PACOTE.preco)} = ${brl(tPac)}\n• Vídeos gravados em casa: ${trad} × ${brl(uTrad)} = ${brl(tTrad)}\n• Vídeos gravados no stand: ${pres} × ${brl(uPres)} = ${brl(tPres)}\n\nTotal do ano: ${brl(total)} (${videosTotal} vídeos)`;
   const zapGeral = zapLink("Oi Lara! Vi a proposta da Francal e quero conversar.");
 
   return (
@@ -249,35 +249,35 @@ export default function FrancalApp() {
       {/* SIMULADOR */}
       <section id="simulador" className="fx-sec alt">
         <div className="fx-wrap">
-          <Kicker>Simulador 2027</Kicker>
-          <h2 className="font-display">Quanto entra na DRE</h2>
-          <p className="fx-sub">Ajuste as quantidades. O valor por conteúdo muda sozinho conforme a faixa de volume.</p>
+          <Kicker>Simulador de orçamento</Kicker>
+          <h2 className="font-display">Monte o orçamento de 2027</h2>
+          <p className="fx-sub">Coloque quantos vídeos vocês esperam contratar no ano. O total aparece ao lado, pronto pra lançar no planejamento.</p>
           <div className="fx-sim">
             <div className="fx-sim-linhas">
               <div className="fx-sim-l">
-                <div><b>Expositores com Pacote Expositor</b><small>{brl(FR_PACOTE.preco)} cada · 6 vídeos</small></div>
+                <div><span className="fx-sim-n">1</span><b>Quantos expositores vão receber o Pacote Expositor?</b><small>Cada expositor ganha 6 vídeos, por {brl(FR_PACOTE.preco)}</small></div>
                 <Step v={expos} set={setExpos} label="expositores" />
-                <span className="fx-sim-v">{brl(tPac)}</span>
+                <span className="fx-sim-v">{expos ? brl(tPac) : "—"}</span>
               </div>
               <div className="fx-sim-l">
-                <div><b>Conteúdos UGC tradicional</b><small>{trad > 0 && trad < FR_MINIMO ? <span className="fx-alerta">mínimo de {FR_MINIMO}</span> : `${brl(uTrad)} cada nesta faixa`}</small></div>
-                <Step v={trad} set={setTrad} passo={5} label="conteúdos tradicionais" />
-                <span className="fx-sim-v">{brl(tTrad)}</span>
+                <div><span className="fx-sim-n">2</span><b>Vídeos avulsos gravados em casa</b><small>{trad > 0 && trad < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uTrad)} cada vídeo{trad < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
+                <Step v={trad} set={setTrad} passo={5} label="vídeos gravados em casa" />
+                <span className="fx-sim-v">{tTrad ? brl(tTrad) : "—"}</span>
               </div>
               <div className="fx-sim-l">
-                <div><b>Conteúdos UGC presencial</b><small>{pres > 0 && pres < FR_MINIMO ? <span className="fx-alerta">mínimo de {FR_MINIMO}</span> : `${brl(uPres)} cada nesta faixa`}</small></div>
-                <Step v={pres} set={setPres} passo={5} label="conteúdos presenciais" />
-                <span className="fx-sim-v">{brl(tPres)}</span>
+                <div><span className="fx-sim-n">3</span><b>Vídeos avulsos gravados no stand ou showroom</b><small>{pres > 0 && pres < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uPres)} cada vídeo{pres < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
+                <Step v={pres} set={setPres} passo={5} label="vídeos gravados no stand" />
+                <span className="fx-sim-v">{tPres ? brl(tPres) : "—"}</span>
               </div>
             </div>
             <aside className="fx-sim-tot">
-              <span>Previsão anual</span>
+              <span>Total do ano</span>
               <div className="font-display">{brl(total)}</div>
               <dl>
-                <div><dt>Vídeos no ano</dt><dd>{videosTotal}</dd></div>
-                <div><dt>Custo médio por vídeo</dt><dd>{videosTotal ? brl(Math.round(total / videosTotal)) : "—"}</dd></div>
+                <div><dt>Vídeos no total</dt><dd>{videosTotal}</dd></div>
+                <div><dt>Cada vídeo sai, em média, por</dt><dd>{videosTotal ? brl(Math.round(total / videosTotal)) : "—"}</dd></div>
               </dl>
-              <a href={zapLink(resumo)} target="_blank" rel="noopener" className="fx-btn full claro" data-track="francal_simulacao_whatsapp">Enviar simulação pra Lara</a>
+              <a href={zapLink(resumo)} target="_blank" rel="noopener" className="fx-btn full claro" data-track="francal_simulacao_whatsapp">Mandar esse orçamento pra Lara</a>
             </aside>
           </div>
         </div>
