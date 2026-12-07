@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Download, Minus, Play, Plus, X } from "lucide-react";
 import {
   FR_DATA, FR_ENTENDEMOS, FR_INCLUI, FR_MARCAS, FR_NUMEROS, FR_PASSOS, FR_PRECO, FR_PROCESSO,
-  FR_VALIDADE, FR_VIDEOS, FR_WHATS_NUM, precoPacote, type Video,
+  FR_VALIDADE, FR_VIDEOS, FR_WHATS_NUM, precoAvulso, precoPacote, type Video,
 } from "@/data/francal";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -56,6 +56,8 @@ export default function FrancalApp() {
 
   const pCasa = precoPacote("tradicional");
   const pStand = precoPacote("presencial");
+  const aCasa = precoAvulso("tradicional");
+  const aStand = precoAvulso("presencial");
   const tCasa = casa * FR_PRECO.tradicional;
   const tStand = stand * FR_PRECO.presencial;
   const tGanchos = ganchos * FR_PRECO.gancho;
@@ -96,16 +98,20 @@ export default function FrancalApp() {
         </Sec>
 
         <Sec n="03" t="O pacote" id="pacote">
-          <p className="fp-txt">Um pacote só, com o mesmo valor pra qualquer expositor: <b>2 vídeos com 3 ganchos cada, 6 conteúdos</b>. O meio e o fim do vídeo são iguais, só a abertura muda, pra testar no anúncio qual chama mais atenção.</p>
+          <p className="fp-txt">Um pacote só, com o mesmo valor pra qualquer expositor: <b>2 vídeos com 3 ganchos cada, 6 conteúdos</b>. O meio e o fim do vídeo são iguais, só a abertura muda, pra testar no anúncio qual chama mais atenção. <b>No pacote, sai mais barato do que contratar os mesmos conteúdos avulsos.</b></p>
           <div className="fp-pacote">
             <div className="fp-preco">
               <span>Gravado em casa</span>
+              <s className="fp-de">{brl(aCasa)} avulso</s>
               <b className="font-display">{brl(pCasa)}</b>
+              <em className="fp-eco">Economia de {brl(aCasa - pCasa)}</em>
               <small>O expositor envia o produto pra creator</small>
             </div>
             <div className="fp-preco">
               <span>Gravado no stand</span>
+              <s className="fp-de">{brl(aStand)} avulso</s>
               <b className="font-display">{brl(pStand)}</b>
+              <em className="fp-eco">Economia de {brl(aStand - pStand)}</em>
               <small>No stand, na feira ou no showroom, em São Paulo</small>
             </div>
           </div>

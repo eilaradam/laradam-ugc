@@ -10,8 +10,12 @@ export const FR_VALIDADE = "31/01/2027";
 export const FR_PRECO = { tradicional: 650, presencial: 850, gancho: 100 };
 export type Formato = "tradicional" | "presencial";
 export const FR_PACOTE = { videos: 2, ganchos: 3, conteudos: 6 };
-export const precoPacote = (f: Formato) =>
+// Quanto os mesmos 6 conteúdos custariam avulsos (2 vídeos + 4 ganchos extras).
+export const precoAvulso = (f: Formato) =>
   FR_PACOTE.videos * FR_PRECO[f] + FR_PACOTE.videos * (FR_PACOTE.ganchos - 1) * FR_PRECO.gancho;
+// Pacote especial: desconto leve sobre o avulso (pedido da Lara, 07/12/2026).
+export const FR_PACOTE_PRECO: Record<Formato, number> = { tradicional: 1500, presencial: 1900 };
+export const precoPacote = (f: Formato) => FR_PACOTE_PRECO[f];
 
 export const FR_NUMEROS = [
   { b: "+2.000", t: "creators em rede" },
