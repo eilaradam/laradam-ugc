@@ -138,3 +138,6 @@
 .fp-preco .fp-de+b{margin-top:4px}
 .fp-preco .fp-eco{display:inline-block;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--teal);background:var(--tealc);padding:4px 10px;border-radius:99px;margin-bottom:12px}
 .fp-preco small{display:block}
+.fp-conta-uso{cursor:pointer}
+.fp-conta-uso input{width:22px;height:22px;accent-color:var(--teal);justify-self:center}
+@media (min-width:600px){.fp-conta-uso input{margin-right:42px}}
