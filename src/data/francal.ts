@@ -7,17 +7,14 @@ export const FR_DATA = "Dezembro de 2026";
 export const FR_VALIDADE = "31/01/2027";
 
 // Preço Premium escolhido pela Lara em 07/12/2026.
-// Avulso com uso de 90 dias. Uso sem prazo: +50% sobre o valor (07/12/2026).
-export const FR_PRECO = { tradicional: 750, presencial: 950, gancho: 150 };
-export const FR_USO_PRAZO_DIAS = 90;
-export const FR_SEM_PRAZO = 0.5;
+export const FR_PRECO = { tradicional: 650, presencial: 850, gancho: 100 };
 export type Formato = "tradicional" | "presencial";
 export const FR_PACOTE = { videos: 2, ganchos: 3, conteudos: 6 };
-// Quanto os mesmos 6 conteúdos custariam avulsos (2 vídeos + 4 ganchos extras), já com uso sem prazo.
+// Quanto os mesmos 6 conteúdos custariam avulsos (2 vídeos + 4 ganchos extras).
 export const precoAvulso = (f: Formato) =>
-  (FR_PACOTE.videos * FR_PRECO[f] + FR_PACOTE.videos * (FR_PACOTE.ganchos - 1) * FR_PRECO.gancho) * (1 + FR_SEM_PRAZO);
+  FR_PACOTE.videos * FR_PRECO[f] + FR_PACOTE.videos * (FR_PACOTE.ganchos - 1) * FR_PRECO.gancho;
 // Pacote especial: desconto leve sobre o avulso (pedido da Lara, 07/12/2026).
-export const FR_PACOTE_PRECO: Record<Formato, number> = { tradicional: 2500, presencial: 3200 };
+export const FR_PACOTE_PRECO: Record<Formato, number> = { tradicional: 1500, presencial: 1900 };
 export const precoPacote = (f: Formato) => FR_PACOTE_PRECO[f];
 
 export const FR_NUMEROS = [

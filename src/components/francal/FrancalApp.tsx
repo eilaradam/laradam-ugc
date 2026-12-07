@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Download, Minus, Play, Plus, X } from "lucide-react";
 import {
-  FR_DATA, FR_ENTENDEMOS, FR_INCLUI, FR_MARCAS, FR_NUMEROS, FR_PASSOS, FR_PRECO, FR_PROCESSO, FR_SEM_PRAZO, FR_USO_PRAZO_DIAS,
+  FR_DATA, FR_ENTENDEMOS, FR_INCLUI, FR_MARCAS, FR_NUMEROS, FR_PASSOS, FR_PRECO, FR_PROCESSO,
   FR_VALIDADE, FR_VIDEOS, FR_WHATS_NUM, precoAvulso, precoPacote, type Video,
 } from "@/data/francal";
 
@@ -53,7 +53,6 @@ export default function FrancalApp() {
   const [casa, setCasa] = useState(0);
   const [stand, setStand] = useState(0);
   const [ganchos, setGanchos] = useState(0);
-  const [semPrazo, setSemPrazo] = useState(true);
 
   const pCasa = precoPacote("tradicional");
   const pStand = precoPacote("presencial");
@@ -62,13 +61,10 @@ export default function FrancalApp() {
   const tCasa = casa * FR_PRECO.tradicional;
   const tStand = stand * FR_PRECO.presencial;
   const tGanchos = ganchos * FR_PRECO.gancho;
-  const base = tCasa + tStand + tGanchos;
-  const tUso = semPrazo ? Math.round(base * FR_SEM_PRAZO) : 0;
-  const total = base + tUso;
-  const pct = `${Math.round(FR_SEM_PRAZO * 100)}%`;
+  const total = tCasa + tStand + tGanchos;
   const conteudos = casa + stand;
 
-  const resumo = `Oi Lara! Fiz a conta da proposta da Francal:\n\n• ${casa} conteúdo(s) gravados em casa × ${brl(FR_PRECO.tradicional)} = ${brl(tCasa)}\n• ${stand} conteúdo(s) gravados no stand × ${brl(FR_PRECO.presencial)} = ${brl(tStand)}${ganchos ? `\n• ${ganchos} gancho(s) extra(s) × ${brl(FR_PRECO.gancho)} = ${brl(tGanchos)}` : ""}${semPrazo ? `\n• Uso em anúncio sem prazo (+${pct}) = ${brl(tUso)}` : ""}\n\nTotal do ano: ${brl(total)} · ${conteudos} conteúdos`;
+  const resumo = `Oi Lara! Fiz a conta da proposta da Francal:\n\n• ${casa} conteúdo(s) gravados em casa × ${brl(FR_PRECO.tradicional)} = ${brl(tCasa)}\n• ${stand} conteúdo(s) gravados no stand × ${brl(FR_PRECO.presencial)} = ${brl(tStand)}${ganchos ? `\n• ${ganchos} gancho(s) extra(s) × ${brl(FR_PRECO.gancho)} = ${brl(tGanchos)}` : ""}\n\nTotal do ano: ${brl(total)} · ${conteudos} conteúdos`;
   const zapGeral = zapLink("Oi Lara! Li a proposta da Francal e quero conversar.");
 
   return (
@@ -102,18 +98,18 @@ export default function FrancalApp() {
         </Sec>
 
         <Sec n="03" t="O pacote" id="pacote">
-          <p className="fp-txt">Um pacote só, com o mesmo valor pra qualquer expositor: <b>2 vídeos com 3 ganchos cada, 6 conteúdos</b>. O meio e o fim do vídeo são iguais, só a abertura muda, pra testar no anúncio qual chama mais atenção. <b>No pacote, o uso sem prazo e a gestão já estão inclusos, e sai bem mais barato do que contratar avulso.</b></p>
+          <p className="fp-txt">Um pacote só, com o mesmo valor pra qualquer expositor: <b>2 vídeos com 3 ganchos cada, 6 conteúdos</b>. O meio e o fim do vídeo são iguais, só a abertura muda, pra testar no anúncio qual chama mais atenção. <b>No pacote, sai mais barato do que contratar os mesmos conteúdos avulsos.</b></p>
           <div className="fp-pacote">
             <div className="fp-preco">
               <span>Gravado em casa</span>
-              <s className="fp-de">{brl(aCasa)} avulso com uso sem prazo</s>
+              <s className="fp-de">{brl(aCasa)} avulso</s>
               <b className="font-display">{brl(pCasa)}</b>
               <em className="fp-eco">Economia de {brl(aCasa - pCasa)}</em>
               <small>O expositor envia o produto pra creator</small>
             </div>
             <div className="fp-preco">
               <span>Gravado no stand</span>
-              <s className="fp-de">{brl(aStand)} avulso com uso sem prazo</s>
+              <s className="fp-de">{brl(aStand)} avulso</s>
               <b className="font-display">{brl(pStand)}</b>
               <em className="fp-eco">Economia de {brl(aStand - pStand)}</em>
               <small>No stand, na feira ou no showroom, em São Paulo</small>
@@ -123,14 +119,14 @@ export default function FrancalApp() {
         </Sec>
 
         <Sec n="04" t="Valores unitários">
-          <p className="fp-txt">Pra montar formatos diferentes do pacote. Os valores avulsos incluem uso em anúncio por {FR_USO_PRAZO_DIAS} dias.</p>
+          <p className="fp-txt">Pra montar formatos diferentes do pacote.</p>
           <table className="fp-tab">
             <tbody>
               <tr><td>Vídeo gravado em casa</td><td>{brl(FR_PRECO.tradicional)}</td></tr>
               <tr><td>Vídeo gravado no stand</td><td>{brl(FR_PRECO.presencial)}</td></tr>
               <tr><td>Gancho extra</td><td>{brl(FR_PRECO.gancho)}</td></tr>
-              <tr><td>Uso em anúncio sem prazo</td><td>+{pct} sobre o valor</td></tr>
               <tr><td>Gestão (casting, roteiro, prazos e painel)</td><td>Inclusa</td></tr>
+              <tr><td>Uso em anúncio</td><td>Sem prazo, incluso</td></tr>
             </tbody>
           </table>
           <p className="fp-nota">Feira fora de São Paulo ou com mais de um dia de gravação: valor combinado à parte.</p>
@@ -162,7 +158,6 @@ export default function FrancalApp() {
             <div className="fp-conta-l"><div><b>Conteúdos gravados em casa</b><small>{brl(FR_PRECO.tradicional)} cada</small></div><Step v={casa} set={setCasa} label="conteúdos gravados em casa" /><span>{casa ? brl(tCasa) : "—"}</span></div>
             <div className="fp-conta-l"><div><b>Conteúdos gravados no stand</b><small>{brl(FR_PRECO.presencial)} cada</small></div><Step v={stand} set={setStand} label="conteúdos gravados no stand" /><span>{stand ? brl(tStand) : "—"}</span></div>
             <div className="fp-conta-l"><div><b>Ganchos extras <em>opcional</em></b><small>{brl(FR_PRECO.gancho)} cada · outra abertura pro mesmo vídeo</small></div><Step v={ganchos} set={setGanchos} label="ganchos extras" /><span>{ganchos ? brl(tGanchos) : "—"}</span></div>
-            <label className="fp-conta-l fp-conta-uso"><div><b>Uso em anúncio sem prazo</b><small>+{pct} sobre os conteúdos · já incluso no pacote</small></div><input type="checkbox" checked={semPrazo} onChange={(e) => setSemPrazo(e.target.checked)} aria-label="Uso em anúncio sem prazo" /><span>{semPrazo && base ? brl(tUso) : "—"}</span></label>
             <div className="fp-conta-tot">
               <div><small>Total do ano</small><b className="font-display">{brl(total)}</b></div>
               <div><small>Conteúdos</small><b className="font-display">{conteudos}</b></div>
