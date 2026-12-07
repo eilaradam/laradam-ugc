@@ -119,6 +119,7 @@ export default function FrancalApp() {
               <tr><td>Vídeo gravado em casa</td><td>{brl(FR_PRECO.tradicional)}</td></tr>
               <tr><td>Vídeo gravado no stand</td><td>{brl(FR_PRECO.presencial)}</td></tr>
               <tr><td>Gancho extra</td><td>{brl(FR_PRECO.gancho)}</td></tr>
+              <tr><td>Gestão (casting, roteiro, prazos e painel)</td><td>Inclusa</td></tr>
               <tr><td>Uso em anúncio</td><td>Sem prazo, incluso</td></tr>
             </tbody>
           </table>
