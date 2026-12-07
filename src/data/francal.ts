@@ -7,7 +7,7 @@ export const FR_DATA = "Dezembro de 2026";
 export const FR_VALIDADE = "31/01/2027";
 
 // Preço Premium escolhido pela Lara em 07/12/2026.
-export const FR_PRECO = { tradicional: 650, presencial: 850, gancho: 150 };
+export const FR_PRECO = { tradicional: 650, presencial: 850, gancho: 100 };
 export type Formato = "tradicional" | "presencial";
 export const FR_PACOTE = { videos: 2, ganchos: 3, conteudos: 6 };
 export const precoPacote = (f: Formato) =>
