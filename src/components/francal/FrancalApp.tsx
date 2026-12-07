@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Download, Minus, Play, Plus, X } from "lucide-react";
 import {
-  FR_DATA, FR_ENTENDEMOS, FR_INCLUI, FR_MARCAS, FR_NUMEROS, FR_PACOTE, FR_PASSOS, FR_PRECO, FR_PROCESSO,
+  FR_DATA, FR_ENTENDEMOS, FR_INCLUI, FR_MARCAS, FR_NUMEROS, FR_PASSOS, FR_PRECO, FR_PROCESSO,
   FR_VALIDADE, FR_VIDEOS, FR_WHATS_NUM, precoPacote, type Video,
 } from "@/data/francal";
 
@@ -50,16 +50,19 @@ function Player({ v, fechar }: { v: Video; fechar: () => void }) {
 
 export default function FrancalApp() {
   const [tocando, setTocando] = useState<Video | null>(null);
-  const [casa, setCasa] = useState(10);
-  const [stand, setStand] = useState(4);
+  const [casa, setCasa] = useState(20);
+  const [stand, setStand] = useState(8);
+  const [ganchos, setGanchos] = useState(0);
 
   const pCasa = precoPacote("tradicional");
   const pStand = precoPacote("presencial");
-  const total = casa * pCasa + stand * pStand;
-  const pacotes = casa + stand;
-  const conteudos = pacotes * FR_PACOTE.conteudos;
+  const tCasa = casa * FR_PRECO.tradicional;
+  const tStand = stand * FR_PRECO.presencial;
+  const tGanchos = ganchos * FR_PRECO.gancho;
+  const total = tCasa + tStand + tGanchos;
+  const conteudos = casa + stand;
 
-  const resumo = `Oi Lara! Fiz a conta da proposta da Francal:\n\n• ${casa} pacote(s) gravados em casa × ${brl(pCasa)} = ${brl(casa * pCasa)}\n• ${stand} pacote(s) gravados no stand × ${brl(pStand)} = ${brl(stand * pStand)}\n\nTotal do ano: ${brl(total)} · ${conteudos} conteúdos`;
+  const resumo = `Oi Lara! Fiz a conta da proposta da Francal:\n\n• ${casa} conteúdo(s) gravados em casa × ${brl(FR_PRECO.tradicional)} = ${brl(tCasa)}\n• ${stand} conteúdo(s) gravados no stand × ${brl(FR_PRECO.presencial)} = ${brl(tStand)}${ganchos ? `\n• ${ganchos} gancho(s) extra(s) × ${brl(FR_PRECO.gancho)} = ${brl(tGanchos)}` : ""}\n\nTotal do ano: ${brl(total)} · ${conteudos} conteúdos`;
   const zapGeral = zapLink("Oi Lara! Li a proposta da Francal e quero conversar.");
 
   return (
@@ -143,13 +146,15 @@ export default function FrancalApp() {
         </Sec>
 
         <Sec n="07" t="Conta do ano" id="conta">
+          <p className="fp-txt">Quantos conteúdos vocês esperam contratar no ano. Cada conteúdo é um vídeo entregue, editado e pronto pra anúncio.</p>
           <div className="fp-conta">
-            <div className="fp-conta-l"><div><b>Pacotes gravados em casa</b><small>{brl(pCasa)} cada</small></div><Step v={casa} set={setCasa} label="pacotes gravados em casa" /><span>{brl(casa * pCasa)}</span></div>
-            <div className="fp-conta-l"><div><b>Pacotes gravados no stand</b><small>{brl(pStand)} cada</small></div><Step v={stand} set={setStand} label="pacotes gravados no stand" /><span>{brl(stand * pStand)}</span></div>
+            <div className="fp-conta-l"><div><b>Conteúdos gravados em casa</b><small>{brl(FR_PRECO.tradicional)} cada</small></div><Step v={casa} set={setCasa} label="conteúdos gravados em casa" /><span>{brl(tCasa)}</span></div>
+            <div className="fp-conta-l"><div><b>Conteúdos gravados no stand</b><small>{brl(FR_PRECO.presencial)} cada</small></div><Step v={stand} set={setStand} label="conteúdos gravados no stand" /><span>{brl(tStand)}</span></div>
+            <div className="fp-conta-l"><div><b>Ganchos extras <em>opcional</em></b><small>{brl(FR_PRECO.gancho)} cada · outra abertura pro mesmo vídeo</small></div><Step v={ganchos} set={setGanchos} label="ganchos extras" /><span>{ganchos ? brl(tGanchos) : "—"}</span></div>
             <div className="fp-conta-tot">
               <div><small>Total do ano</small><b className="font-display">{brl(total)}</b></div>
               <div><small>Conteúdos</small><b className="font-display">{conteudos}</b></div>
-              <div><small>Média por pacote</small><b className="font-display">{pacotes ? brl(Math.round(total / pacotes)) : "—"}</b></div>
+              <div><small>Média por conteúdo</small><b className="font-display">{conteudos ? brl(Math.round(total / conteudos)) : "—"}</b></div>
             </div>
           </div>
           <a href={zapLink(resumo)} target="_blank" rel="noopener" className="fp-link" data-track="francal_conta_whatsapp">Mandar essa conta pra Lara →</a>

@@ -132,3 +132,5 @@
   .fp-conta-l{grid-template-columns:1fr auto 110px}
   .fp-conta-tot{grid-template-columns:repeat(3,1fr)}
 }
+.fp-conta-l b em{font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-left:6px}
+#conta .fp-txt{margin-bottom:18px}
