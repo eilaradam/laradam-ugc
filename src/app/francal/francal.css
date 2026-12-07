@@ -353,3 +353,35 @@ button.fx-vbox{display:block;width:100%;height:auto;position:relative}
   .fx-hook-row b{font-size:10px;white-space:nowrap;flex-basis:40%}
   .fx-sec>.fx-wrap>h2+*,.fx-sec>.fx-wrap>.fx-sub+*{break-before:avoid}
 }
+
+/* pacote: escolha casa/stand */
+.fx-seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--linha);border-radius:12px;padding:4px;margin-bottom:22px}
+.fx-seg2 button{padding:10px 8px;border-radius:9px;font-weight:700;font-size:14px;color:var(--navy2)}
+.fx-seg2 button.on{background:var(--navy);color:#fff}
+
+/* planilha */
+.fx-plan{width:100%;min-width:860px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.fx-plan th{text-align:left;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;background:#FAFAF7;padding:12px 12px;border-bottom:1px solid var(--linha);white-space:nowrap}
+.fx-plan td{padding:10px 12px;border-bottom:1px solid var(--linha);vertical-align:middle}
+.fx-plan .c{text-align:center}
+.fx-plan .r{text-align:right;white-space:nowrap}
+.fx-plan .fx-step{display:inline-flex}
+.fx-plan .fx-step button{width:30px;height:30px}
+.fx-plan .fx-step input{width:34px;font-size:15px}
+.fx-in{width:100%;min-width:120px;border:1px solid var(--linha);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:15px;color:var(--navy);outline:none}
+.fx-in:focus{border-color:var(--teal)}
+.fx-x{width:30px;height:30px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.fx-x:hover{background:#FDECEC;color:#B42318}
+.fx-plan tfoot td{background:#FAFAF7;font-weight:700;border-bottom:0;padding:14px 12px}
+.fx-plan tfoot td.font-display{font-size:22px;font-weight:800}
+.fx-add{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--teal);font-size:14px}
+.fx-add:hover{text-decoration:underline}
+.fx-medias{display:grid;gap:12px;margin-top:16px}
+@media (min-width:700px){.fx-medias{grid-template-columns:repeat(4,1fr)}}
+.fx-medias div{background:var(--navy);color:#fff;border-radius:16px;padding:18px 20px}
+.fx-medias div:first-child{background:var(--teal)}
+.fx-medias span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--tealc)}
+.fx-medias div:first-child span{color:#D6EBEA}
+.fx-medias b{display:block;font-size:26px;font-weight:800;margin-top:6px}
+.fx-medias b small{font-family:var(--font-sans,inherit);font-size:12px;font-weight:500;color:#AEB6C8}
+@media print{.fx-x,.fx-add,.fx-plan .fx-step button{display:none!important}.fx-plan{min-width:0;font-size:12px}.fx-medias{grid-template-columns:repeat(4,1fr)}}

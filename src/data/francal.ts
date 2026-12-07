@@ -53,48 +53,27 @@ export const FR_VIDEOS: Video[] = [
 
 export const FR_HERO_VIDEOS = ["/eventos/videos/hero-cama.mp4", "/eventos/videos/hero-frooty.mp4", "/eventos/videos/hero-zap.mp4"];
 
-// ===== PACOTE 6 VERSÕES (o formato que a Francal já vende: 2 vídeos × 3 ganchos) =====
+// ===== O PACOTE (o formato que a Francal já entrega: 2 vídeos × 3 ganchos = 6 conteúdos) =====
 export const FR_GANCHO = 70; // gancho extra (definido pela Lara em 07/12/2026)
-export const FR_VERSOES = {
-  nome: "Pacote 6 Versões",
+export const FR_PACOTE = {
+  nome: "Pacote 6 Conteúdos",
   videos: 2,
   ganchos: 3,
-  preco: 2 * 500 + 4 * 70, // 2 vídeos + 4 ganchos extras (cada vídeo já vem com 1) = R$ 1.280
   inclui: [
-    "1 creator escolhida pelo perfil do expositor",
-    "2 vídeos com 3 ganchos cada = 6 versões pra testar",
+    "Creator escolhida pelo perfil do expositor",
+    "2 vídeos com 3 ganchos cada = 6 conteúdos",
     "Roteiro dos 2 vídeos e dos 6 ganchos",
     "Gestão completa e vídeos editados",
     "Uso em anúncio sem prazo",
   ],
 };
 
-// ===== PACOTE EXPOSITOR (o "6 vídeos" que a Francal já vende) =====
-export const FR_PACOTE = {
-  nome: "Pacote Expositor",
-  videos: 6,
-  preco: 2700, // SUGESTÃO: R$ 450 por vídeo (10% abaixo do avulso), com gestão e uso sem prazo
-  cheio: 3000, // 6 × R$ 500
-  formatos: [
-    { id: "2x3", rotulo: "2 creators × 3 vídeos", d: "Duas creators, cada uma grava 3 vídeos. Mais profundidade em cada perfil." },
-    { id: "3x2", rotulo: "3 creators × 2 vídeos", d: "Três creators, 2 vídeos cada. Mais rostos e públicos diferentes pra testar." },
-  ],
-  inclui: [
-    "Seleção das creators pelo perfil do expositor",
-    "Roteiro de cada vídeo, aprovado antes de gravar",
-    "Gestão completa: envio do produto, prazos e revisão",
-    "Vídeos verticais editados, prontos pra anúncio",
-    "Uso em anúncio sem prazo",
-    "Painel de aprovação da marca",
-  ],
-};
-
-// ===== CONTEÚDOS GERAIS: valor por conteúdo, por volume. Pedido mínimo: 10 conteúdos. =====
+// ===== REGRA DO VALOR: preço do vídeo cai conforme o total de vídeos no ano =====
 export const FR_MINIMO = 10;
 export const FR_FAIXAS = [
-  { faixa: "10 a 19", min: 10, tradicional: 500, presencial: 690 },
-  { faixa: "20 a 49", min: 20, tradicional: 450, presencial: 640 },
-  { faixa: "50 ou mais", min: 50, tradicional: 450, presencial: 600 }, // mínimo do tradicional: R$ 450 (Lara, 07/12)
+  { faixa: "Até 19 vídeos", min: 0, tradicional: 500, presencial: 690 },
+  { faixa: "20 a 49 vídeos", min: 20, tradicional: 450, presencial: 640 },
+  { faixa: "50 vídeos ou mais", min: 50, tradicional: 450, presencial: 600 }, // mínimo do tradicional: R$ 450 (Lara, 07/12)
 ];
 export const precoPorVolume = (qtd: number, tipo: "tradicional" | "presencial") => {
   const f = [...FR_FAIXAS].reverse().find((x) => qtd >= x.min) ?? FR_FAIXAS[0];
@@ -123,7 +102,7 @@ export const FR_PROCESSO = [
 ];
 
 export const FR_FAQ = [
-  { q: "Qual é o pedido mínimo?", a: "Para vídeos avulsos, 10 vídeos. O Pacote 6 Versões e o Pacote Expositor são formatos especiais pensados pro plano de mídia de vocês e podem ser contratados por expositor." },
+  { q: "Dá pra contratar um pacote só?", a: "Sim. O Pacote 6 Conteúdos pode ser contratado por expositor. Quanto mais vídeos no ano, menor o valor de cada vídeo." },
   { q: "O que é um gancho?", a: "É a abertura do vídeo, os primeiros segundos que fazem a pessoa parar de rolar. Com 3 ganchos pro mesmo vídeo, vocês testam no anúncio qual chama mais atenção e investem no que funciona. Gancho extra: R$ 70." },
   { q: "Por quanto tempo posso usar os vídeos em anúncio?", a: "Sem prazo. Vale pra mídia paga, site, e-commerce, marketplace e redes, e vocês podem repassar ao expositor. Vocês decidem quando rodar, durante o contrato e depois." },
   { q: "Quem escolhe as creators?", a: "Vocês e o expositor. Subimos opções no painel com portfólio completo, faixa etária, região e estilo. Só grava quem for aprovado." },
@@ -137,7 +116,7 @@ export const FR_IDEIAS = [
   {
     marca: "Molim",
     contexto: "Fábrica com linhas licenciadas, que leva lançamentos pra feira.",
-    formato: "Pacote Expositor, presencial no showroom (março e abril) e rodando 2 a 3 meses antes da feira.",
+    formato: "Pacote 6 Conteúdos presencial, gravado no showroom em março e abril e rodando 2 a 3 meses antes da feira.",
     ganchos: [
       "Lojista: os personagens que as crianças vão pedir em 2027 já estão aqui.",
       "Entrei no showroom da Molim antes da feira. Olha o que vem por aí.",
@@ -147,7 +126,7 @@ export const FR_IDEIAS = [
   {
     marca: "Leonora",
     contexto: "Distribuidora grande de material escolar do Sul.",
-    formato: "Pacote 6 Versões com envio de produto, falando com papelarias e revendas.",
+    formato: "Pacote 6 Conteúdos com envio de produto, falando com papelarias e revendas.",
     ganchos: [
       "Vai abastecer a papelaria pra volta às aulas? Começa por aqui.",
       "Uma professora abrindo o kit que chega na sua loja.",
@@ -157,7 +136,7 @@ export const FR_IDEIAS = [
   {
     marca: "Bolsas e mochilas",
     contexto: "A marca de bolsas e mochilas que acabou de entrar.",
-    formato: "Pacote 6 Versões com uma mãe ou estudante, mais um vídeo pós-feira.",
+    formato: "Pacote 6 Conteúdos com uma mãe ou estudante, com um gancho pensado pro pós-feira.",
     ganchos: [
       "Mochila que aguenta o ano letivo inteiro? Testei.",
       "Lojista: essa é a coleção que as mães vão procurar na sua loja.",
