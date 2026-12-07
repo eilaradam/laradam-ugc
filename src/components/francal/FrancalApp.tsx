@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, Infinity as InfinityIcon, Minus, Play, Plus, X } from "lucide-react";
 import {
   FR_CICLO, FR_ENTENDEMOS, FR_FAIXAS, FR_FAQ, FR_FORMATOS, FR_HERO_VIDEOS, FR_MARCAS, FR_MINIMO, FR_NICHOS,
-  FR_NUMEROS, FR_PACOTE, FR_PROCESSO, FR_VIDEOS, FR_WHATS_NUM, precoPorVolume, type Video,
+  FR_GANCHO, FR_NUMEROS, FR_PACOTE, FR_VERSOES, FR_PROCESSO, FR_VIDEOS, FR_WHATS_NUM, precoPorVolume, type Video,
 } from "@/data/francal";
 
 const brl = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -65,22 +65,24 @@ export default function FrancalApp() {
   const [faq, setFaq] = useState<number | null>(0);
 
   // simulador anual
-  const [expos, setExpos] = useState(8);
+  const [versoes, setVersoes] = useState(6);
+  const [expos, setExpos] = useState(2);
   const [trad, setTrad] = useState(20);
   const [pres, setPres] = useState(10);
   const uTrad = precoPorVolume(trad, "tradicional");
   const uPres = precoPorVolume(pres, "presencial");
+  const tVer = versoes * FR_VERSOES.preco;
   const tPac = expos * FR_PACOTE.preco;
   const tTrad = trad >= FR_MINIMO ? trad * uTrad : 0;
   const tPres = pres >= FR_MINIMO ? pres * uPres : 0;
-  const total = tPac + tTrad + tPres;
-  const videosTotal = expos * FR_PACOTE.videos + (trad >= FR_MINIMO ? trad : 0) + (pres >= FR_MINIMO ? pres : 0);
+  const total = tVer + tPac + tTrad + tPres;
+  const videosTotal = versoes * FR_VERSOES.videos + expos * FR_PACOTE.videos + (trad >= FR_MINIMO ? trad : 0) + (pres >= FR_MINIMO ? pres : 0);
 
   const lista = nicho === "Todos" ? FR_VIDEOS : FR_VIDEOS.filter((v) => v.nicho === nicho);
   const fmt = FR_PACOTE.formatos.find((f) => f.id === formato)!;
   const [nCreators, nVideos] = formato === "2x3" ? [2, 3] : [3, 2];
 
-  const resumo = `Oi Lara! Montei o orçamento de 2027 na proposta da Francal:\n\n• Pacote Expositor: ${expos} expositor(es) × ${brl(FR_PACOTE.preco)} = ${brl(tPac)}\n• Vídeos gravados em casa: ${trad} × ${brl(uTrad)} = ${brl(tTrad)}\n• Vídeos gravados no stand: ${pres} × ${brl(uPres)} = ${brl(tPres)}\n\nTotal do ano: ${brl(total)} (${videosTotal} vídeos)`;
+  const resumo = `Oi Lara! Montei o orçamento de 2027 na proposta da Francal:\n\n• Pacote 6 Versões: ${versoes} expositor(es) × ${brl(FR_VERSOES.preco)} = ${brl(tVer)}\n• Pacote Expositor: ${expos} expositor(es) × ${brl(FR_PACOTE.preco)} = ${brl(tPac)}\n• Vídeos gravados em casa: ${trad} × ${brl(uTrad)} = ${brl(tTrad)}\n• Vídeos gravados no stand: ${pres} × ${brl(uPres)} = ${brl(tPres)}\n\nTotal do ano: ${brl(total)} (${videosTotal} vídeos)`;
   const zapGeral = zapLink("Oi Lara! Vi a proposta da Francal e quero conversar.");
 
   return (
@@ -91,7 +93,7 @@ export default function FrancalApp() {
           <a href="#topo" className="fx-logo font-display">LARA DAM<span>.</span></a>
           <nav>
             <a href="#exemplos">Exemplos</a>
-            <a href="#pacote">Pacote Expositor</a>
+            <a href="#pacotes">Pacotes</a>
             <a href="#valores">Valores</a>
             <a href="#simulador">Simulador</a>
             <a href="#painel">Painel</a>
@@ -108,7 +110,7 @@ export default function FrancalApp() {
             <h1 className="font-display">Vídeos de creators para os expositores da Francal, com <em>custo fechado</em> pro ano inteiro.</h1>
             <p>UGC com envio de produto ou gravado no stand, gestão completa e uso em anúncio sem prazo. Pronto pra entrar nos planos de mídia que vocês vendem.</p>
             <div className="fx-hero-cta">
-              <a href="#pacote" className="fx-btn grande" data-track="francal_hero_pacote">Ver o Pacote Expositor <ArrowRight className="w-4 h-4" /></a>
+              <a href="#pacotes" className="fx-btn grande" data-track="francal_hero_pacote">Ver os pacotes <ArrowRight className="w-4 h-4" /></a>
               <a href="#exemplos" className="fx-link claro">Assistir exemplos</a>
             </div>
             <dl className="fx-nums">
@@ -187,13 +189,43 @@ export default function FrancalApp() {
         </div>
       </section>
 
+      {/* PACOTE 6 VERSÕES */}
+      <section id="pacotes" className="fx-sec">
+        <div className="fx-wrap fx-ver-in">
+          <div>
+            <Kicker>O formato que vocês já vendem</Kicker>
+            <h2 className="font-display">{FR_VERSOES.nome}</h2>
+            <p className="fx-sub">Os “6 vídeos” do plano de mídia: 2 vídeos com 3 ganchos cada. O meio e o fim do vídeo são iguais, só a abertura muda. Vocês testam no anúncio qual gancho chama mais atenção.</p>
+            <div className="fx-hooks" aria-hidden>
+              {[1, 2].map((n) => (
+                <div key={n} className="fx-hook-v">
+                  <span className="fx-hook-lab">Vídeo {n}</span>
+                  {[1, 2, 3].map((g) => (
+                    <div key={g} className="fx-hook-row"><b className={`g${g}`}>Gancho {g}</b><i>mesmo vídeo</i></div>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p className="fx-nota">Gancho extra avulso: {brl(FR_GANCHO)}. Cada vídeo já vem com 1 gancho.</p>
+          </div>
+          <div className="fx-ver-card">
+            <span className="fx-pac-k">Por expositor</span>
+            <div className="fx-pac-preco font-display">{brl(FR_VERSOES.preco)}</div>
+            <div className="fx-pac-de">2 vídeos × {brl(500)} + 4 ganchos × {brl(FR_GANCHO)}</div>
+            <ul>{FR_VERSOES.inclui.map((x) => <li key={x}><Check className="w-4 h-4" />{x}</li>)}</ul>
+            <a href={zapLink("Oi Lara! Quero falar sobre o Pacote 6 Versões (2 vídeos × 3 ganchos) pra Francal.")} target="_blank" rel="noopener" className="fx-btn grande full" data-track="francal_versoes_whatsapp">Quero esse pacote</a>
+            <small>Pode ser contratado por expositor, sem pedido mínimo.</small>
+          </div>
+        </div>
+      </section>
+
       {/* PACOTE EXPOSITOR */}
       <section id="pacote" className="fx-pacote">
         <div className="fx-wrap fx-pac-in">
           <div className="fx-pac-txt">
-            <Kicker claro>Feito pro plano de mídia de vocês</Kicker>
+            <Kicker claro>Upgrade · 6 vídeos completos</Kicker>
             <h2 className="font-display">{FR_PACOTE.nome}</h2>
-            <p className="fx-pac-sub">Os 6 vídeos que vocês já prometem ao expositor, agora com 6 vídeos completos, gravados por creators diferentes, e toda a gestão por nossa conta.</p>
+            <p className="fx-pac-sub">Em vez de 2 vídeos com ganchos trocados, 6 vídeos inteiros gravados por 2 ou 3 creators diferentes. Mais rostos, mais públicos e mais material pra rodar o ano todo.</p>
             <div className="fx-seg" role="radiogroup" aria-label="Formato do pacote">
               {FR_PACOTE.formatos.map((f) => (
                 <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} className={formato === f.id ? "on" : ""} onClick={() => setFormato(f.id)}>{f.rotulo}</button>
@@ -225,7 +257,7 @@ export default function FrancalApp() {
         <div className="fx-wrap">
           <Kicker>Conteúdos gerais</Kicker>
           <h2 className="font-display">Valor por conteúdo, cai conforme o volume</h2>
-          <p className="fx-sub">Para campanhas fora do Pacote Expositor. Pedido mínimo de {FR_MINIMO} conteúdos, com gestão, roteiro e uso sem prazo inclusos.</p>
+          <p className="fx-sub">Para campanhas fora dos pacotes. Pedido mínimo de {FR_MINIMO} conteúdos, com gestão, roteiro e uso sem prazo inclusos.</p>
           <div className="fx-tabela">
             <div className="fx-tr cab"><span>Conteúdos no pedido</span><span>UGC tradicional</span><span>UGC presencial</span></div>
             {FR_FAIXAS.map((f, i) => (
@@ -255,17 +287,22 @@ export default function FrancalApp() {
           <div className="fx-sim">
             <div className="fx-sim-linhas">
               <div className="fx-sim-l">
-                <div><span className="fx-sim-n">1</span><b>Quantos expositores vão receber o Pacote Expositor?</b><small>Cada expositor ganha 6 vídeos, por {brl(FR_PACOTE.preco)}</small></div>
+                <div><span className="fx-sim-n">1</span><b>Quantos expositores vão receber o Pacote 6 Versões?</b><small>2 vídeos × 3 ganchos por expositor, {brl(FR_VERSOES.preco)} cada</small></div>
+                <Step v={versoes} set={setVersoes} label="expositores no Pacote 6 Versões" />
+                <span className="fx-sim-v">{versoes ? brl(tVer) : "—"}</span>
+              </div>
+              <div className="fx-sim-l">
+                <div><span className="fx-sim-n">2</span><b>Quantos vão receber o Pacote Expositor?</b><small>6 vídeos completos por expositor, {brl(FR_PACOTE.preco)} cada</small></div>
                 <Step v={expos} set={setExpos} label="expositores" />
                 <span className="fx-sim-v">{expos ? brl(tPac) : "—"}</span>
               </div>
               <div className="fx-sim-l">
-                <div><span className="fx-sim-n">2</span><b>Vídeos avulsos gravados em casa</b><small>{trad > 0 && trad < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uTrad)} cada vídeo{trad < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
+                <div><span className="fx-sim-n">3</span><b>Vídeos avulsos gravados em casa</b><small>{trad > 0 && trad < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uTrad)} cada vídeo{trad < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
                 <Step v={trad} set={setTrad} passo={5} label="vídeos gravados em casa" />
                 <span className="fx-sim-v">{tTrad ? brl(tTrad) : "—"}</span>
               </div>
               <div className="fx-sim-l">
-                <div><span className="fx-sim-n">3</span><b>Vídeos avulsos gravados no stand ou showroom</b><small>{pres > 0 && pres < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uPres)} cada vídeo{pres < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
+                <div><span className="fx-sim-n">4</span><b>Vídeos avulsos gravados no stand ou showroom</b><small>{pres > 0 && pres < FR_MINIMO ? <span className="fx-alerta">Pedido mínimo de {FR_MINIMO} vídeos</span> : <>{brl(uPres)} cada vídeo{pres < 20 ? " · fica mais barato a partir de 20" : ""}</>}</small></div>
                 <Step v={pres} set={setPres} passo={5} label="vídeos gravados no stand" />
                 <span className="fx-sim-v">{tPres ? brl(tPres) : "—"}</span>
               </div>

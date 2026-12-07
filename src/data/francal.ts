@@ -53,6 +53,22 @@ export const FR_VIDEOS: Video[] = [
 
 export const FR_HERO_VIDEOS = ["/eventos/videos/hero-cama.mp4", "/eventos/videos/hero-frooty.mp4", "/eventos/videos/hero-zap.mp4"];
 
+// ===== PACOTE 6 VERSÕES (o formato que a Francal já vende: 2 vídeos × 3 ganchos) =====
+export const FR_GANCHO = 70; // gancho extra (definido pela Lara em 07/12/2026)
+export const FR_VERSOES = {
+  nome: "Pacote 6 Versões",
+  videos: 2,
+  ganchos: 3,
+  preco: 2 * 500 + 4 * 70, // 2 vídeos + 4 ganchos extras (cada vídeo já vem com 1) = R$ 1.280
+  inclui: [
+    "1 creator escolhida pelo perfil do expositor",
+    "2 vídeos com 3 ganchos cada = 6 versões pra testar",
+    "Roteiro dos 2 vídeos e dos 6 ganchos",
+    "Gestão completa e vídeos editados",
+    "Uso em anúncio sem prazo",
+  ],
+};
+
 // ===== PACOTE EXPOSITOR (o "6 vídeos" que a Francal já vende) =====
 export const FR_PACOTE = {
   nome: "Pacote Expositor",
@@ -107,7 +123,8 @@ export const FR_PROCESSO = [
 ];
 
 export const FR_FAQ = [
-  { q: "Qual é o pedido mínimo?", a: "Para conteúdos gerais, 10 conteúdos. O Pacote Expositor (6 vídeos) é um formato especial pensado pro plano de mídia de vocês e pode ser contratado por expositor." },
+  { q: "Qual é o pedido mínimo?", a: "Para vídeos avulsos, 10 vídeos. O Pacote 6 Versões e o Pacote Expositor são formatos especiais pensados pro plano de mídia de vocês e podem ser contratados por expositor." },
+  { q: "O que é um gancho?", a: "É a abertura do vídeo, os primeiros segundos que fazem a pessoa parar de rolar. Com 3 ganchos pro mesmo vídeo, vocês testam no anúncio qual chama mais atenção e investem no que funciona. Gancho extra: R$ 70." },
   { q: "Por quanto tempo posso usar os vídeos em anúncio?", a: "Sem prazo. Vale pra mídia paga, site, e-commerce, marketplace e redes, e vocês podem repassar ao expositor. Vocês decidem quando rodar, durante o contrato e depois." },
   { q: "Quem escolhe as creators?", a: "Vocês e o expositor. Subimos opções no painel com portfólio completo, faixa etária, região e estilo. Só grava quem for aprovado." },
   { q: "Posso mostrar o painel pro meu cliente?", a: "Sim. Cada marca tem a sua área e nenhum dado nosso aparece. Vocês fazem a ponte com o expositor." },
