@@ -210,6 +210,24 @@ function Formulario({
   );
 }
 
+/** Ajuste em dois blocos: como estava (todo riscado) e como fica (só o que entrou em verde). */
+export function AntesDepois({ de, para }: { de: string; para: string }) {
+  return (
+    <>
+      <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#B4321F]">Como estava</p>
+      <p className="mt-1 text-[14px] leading-[1.6] text-[#8C6A64] line-through decoration-[#B4321F]/60">{de}</p>
+      <p className="mt-3 text-[11px] font-bold uppercase tracking-[.1em] text-[#13703A]">Como fica</p>
+      <p className="mt-1">
+        {diffPalavras(de, para).map((p, i) =>
+          p.tipo === "igual" ? <span key={i}>{p.t}</span> : p.tipo === "saiu" ? null : (
+            <ins key={i} className="rounded-sm bg-[#DDF5E6] font-medium text-[#13703A] no-underline">{p.t}</ins>
+          )
+        )}
+      </p>
+    </>
+  );
+}
+
 export function Diff({ de, para }: { de: string; para: string }) {
   return (
     <>
