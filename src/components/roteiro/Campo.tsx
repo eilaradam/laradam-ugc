@@ -226,28 +226,21 @@ export function AntesDepois({ de, para }: { de: string; para: string }) {
     else sai.push(a[x++]);
   }
   fecha();
+  // Cena inteira nas duas versões: em "Como estava" a frase que saiu vem riscada; em "Como fica" a nova vem em verde.
   return (
     <div className="space-y-3">
-      {blocos.map((k, n) =>
-        k.igual ? (
-          <p key={n}>{k.igual}</p>
-        ) : (
-          <div key={n} className="rounded-xl border border-[var(--rt-linha)] bg-white px-3.5 py-2.5">
-            {k.sai.length > 0 && (
-              <>
-                <p className="text-[10.5px] font-bold uppercase tracking-[.1em] text-[#B4321F]">Como estava</p>
-                <p className="mt-0.5 text-[14.5px] leading-[1.55] text-[#9B7A74] line-through decoration-[#B4321F]/60">{k.sai.join(" ")}</p>
-              </>
-            )}
-            {k.entra.length > 0 && (
-              <>
-                <p className={`${k.sai.length ? "mt-2.5" : ""} text-[10.5px] font-bold uppercase tracking-[.1em] text-[#13703A]`}>Como fica</p>
-                <p className="mt-0.5 font-medium text-[#13703A]">{k.entra.join(" ")}</p>
-              </>
-            )}
-          </div>
-        )
-      )}
+      <div className="rounded-xl border border-[var(--rt-linha)] bg-[var(--rt-fundo)] px-3.5 py-2.5">
+        <p className="text-[10.5px] font-bold uppercase tracking-[.1em] text-[#B4321F]">Como estava</p>
+        <p className="mt-1 text-[14.5px] leading-[1.6] text-[var(--rt-muted)]">
+          {blocos.map((k, n) => k.igual ? <span key={n}>{k.igual} </span> : k.sai.length ? <del key={n} className="text-[#9B5A50] decoration-[#B4321F]/70">{k.sai.join(" ")} </del> : null)}
+        </p>
+      </div>
+      <div className="rounded-xl border border-[#BFE6CC] bg-white px-3.5 py-2.5">
+        <p className="text-[10.5px] font-bold uppercase tracking-[.1em] text-[#13703A]">Como fica</p>
+        <p className="mt-1">
+          {blocos.map((k, n) => k.igual ? <span key={n}>{k.igual} </span> : k.entra.length ? <ins key={n} className="rounded-sm bg-[#DDF5E6] font-medium text-[#13703A] no-underline">{k.entra.join(" ")} </ins> : null)}
+        </p>
+      </div>
     </div>
   );
 }
