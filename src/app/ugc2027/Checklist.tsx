@@ -126,11 +126,7 @@ function Conteudo() {
     <>
       <section className="mt-5 rounded-[22px] p-5" style={{ background: C.branco }}>
         <h2 className="text-[18px] font-extrabold" style={{ ...poppins, color: C.cacau }}>Como usar</h2>
-        <ul className="mt-2 space-y-1.5 text-[15px] leading-relaxed">
-          <li>✦ Faça um bloco por semana ou um item por dia até o fim do ano.</li>
-          <li>✦ Copie os modelos e troque o que está entre colchetes.</li>
-          <li>✦ Marque cada quadradinho quando terminar. Fica salvo neste celular.</li>
-        </ul>
+        <p className="mt-1 text-[15px] leading-relaxed">Um item por dia até o fim do ano. Marque o quadradinho quando terminar.</p>
         <div className="mt-4 print:hidden">
           <div className="flex items-baseline justify-between text-[14px] font-bold">
             <span>Seu progresso</span><span style={{ color: C.terracota }}>{feitos.length} de {TOTAL}</span>
@@ -171,38 +167,32 @@ function Card({ it, feito, marcar }: { it: Item; feito: boolean; marcar: () => v
     setTimeout(() => setCopiou(false), 2200);
   };
   return (
-    <article className="mt-4 break-inside-avoid rounded-[20px] p-5 shadow-[0_6px_20px_rgba(88,56,40,.08)]" style={{ background: C.branco }}>
+    <article className="mt-3 break-inside-avoid rounded-[20px] p-4 shadow-[0_6px_20px_rgba(88,56,40,.08)]" style={{ background: C.branco }}>
       <button type="button" onClick={marcar} className="flex w-full items-start gap-3 text-left" aria-pressed={feito}>
         <span className="mt-0.5 grid h-7 w-7 flex-shrink-0 place-items-center rounded-md border-2 text-[16px] font-bold transition-colors" style={feito ? { background: C.terracota, borderColor: C.terracota, color: C.branco } : { borderColor: C.cacau }}>{feito ? "✓" : ""}</span>
         <span>
-          <span className="block text-[26px] font-extrabold leading-none" style={{ ...poppins, color: C.terracota }}>{String(it.n).padStart(2, "0")}</span>
+          <span className="block text-[22px] font-extrabold leading-none" style={{ ...poppins, color: C.terracota }}>{String(it.n).padStart(2, "0")}</span>
           <span className="mt-1.5 block text-[17px] font-semibold leading-snug" style={{ ...poppins, color: C.tinta, textDecoration: feito ? "line-through" : undefined, opacity: feito ? 0.6 : 1 }}>{it.titulo}</span>
         </span>
       </button>
 
-      <h3 className="mt-4 text-[14px] font-bold" style={{ color: C.terracota }}>Por que isso importa</h3>
-      <p className="mt-1 text-[15px] leading-relaxed">{it.porque}</p>
+      <p className="mt-3 text-[14.5px] leading-relaxed" style={{ color: C.suave }}>{it.porque.split(/(?<=\.)\s/)[0]}</p>
 
-      <h3 className="mt-4 text-[14px] font-bold" style={{ color: C.terracota }}>Passo a passo</h3>
-      <ol className="mt-1 space-y-1.5 text-[15px] leading-relaxed">
-        {it.passos.map((p, i) => (
+      <ol className="mt-3 space-y-1.5 text-[15px] leading-relaxed">
+        {it.passos.slice(0, 3).map((p, i) => (
           <li key={i} className="flex gap-2.5"><span className="font-bold" style={{ color: C.terracota }}>{i + 1}.</span><span>{p}</span></li>
         ))}
       </ol>
 
-      <h3 className="mt-4 text-[14px] font-bold" style={{ color: C.terracota }}>{it.modeloTitulo}</h3>
-      {it.tabela && (
-        <div className="mt-2 overflow-x-auto rounded-xl border" style={{ borderColor: C.linha }}>
-          <table className="w-full text-left text-[13px]">
-            <thead><tr style={{ background: C.creme }}>{it.tabela.cab.map((h) => <th key={h} className="px-2.5 py-2 font-bold">{h}</th>)}</tr></thead>
-            <tbody>{it.tabela.linhas.map((l, i) => <tr key={i} className="border-t" style={{ borderColor: C.linha }}>{l.map((c, j) => <td key={j} className="px-2.5 py-2">{c}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      )}
-      <pre className="mt-2 max-h-[340px] overflow-auto whitespace-pre-wrap rounded-xl p-4 text-[13.5px] leading-relaxed print:max-h-none" style={{ ...courier, background: C.creme, color: C.tinta }}>{it.modelo}</pre>
-      <button type="button" onClick={copiar} className="mt-2 w-full rounded-full py-2.5 text-[14px] font-bold print:hidden" style={{ ...poppins, ...(copiou ? { background: C.terracota, color: C.branco } : { background: C.amarelo, color: C.cacau }) }}>
-        {copiou ? "Copiado ✓" : "Copiar o modelo"}
-      </button>
+      <details className="group mt-3">
+        <summary className="cursor-pointer list-none rounded-full py-2.5 text-center text-[14px] font-bold" style={{ ...poppins, background: C.amarelo, color: C.cacau }}>
+          <span className="group-open:hidden">Ver modelo pronto</span><span className="hidden group-open:inline">Fechar modelo</span>
+        </summary>
+        <pre className="mt-2 max-h-[340px] overflow-auto whitespace-pre-wrap rounded-xl p-4 text-[13.5px] leading-relaxed print:max-h-none" style={{ ...courier, background: C.creme, color: C.tinta }}>{it.modelo}</pre>
+        <button type="button" onClick={copiar} className="mt-2 w-full rounded-full border py-2 text-[14px] font-bold print:hidden" style={{ ...poppins, borderColor: C.cacau, ...(copiou ? { background: C.terracota, color: C.branco, borderColor: C.terracota } : { color: C.cacau }) }}>
+          {copiou ? "Copiado ✓" : "Copiar"}
+        </button>
+      </details>
     </article>
   );
 }
