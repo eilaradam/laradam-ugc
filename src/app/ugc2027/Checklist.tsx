@@ -189,7 +189,7 @@ function Card({ it, feito, marcar }: { it: Item; feito: boolean; marcar: () => v
           <span className="group-open:hidden">Ver modelo pronto</span><span className="hidden group-open:inline">Fechar modelo</span>
         </summary>
         <pre className="mt-2 max-h-[340px] overflow-auto whitespace-pre-wrap rounded-xl p-4 text-[13.5px] leading-relaxed print:max-h-none" style={{ ...courier, background: C.creme, color: C.tinta }}>{it.modelo}</pre>
-        <button type="button" onClick={copiar} className="mt-2 w-full rounded-full border py-2 text-[14px] font-bold print:hidden" style={{ ...poppins, borderColor: C.cacau, ...(copiou ? { background: C.terracota, color: C.branco, borderColor: C.terracota } : { color: C.cacau }) }}>
+        <button type="button" onClick={copiar} className="mt-2 w-full rounded-full border py-2 text-[14px] font-bold print:hidden" style={{ ...poppins, ...(copiou ? { background: C.terracota, color: C.branco, borderColor: C.terracota } : { color: C.cacau, borderColor: C.cacau }) }}>
           {copiou ? "Copiado ✓" : "Copiar"}
         </button>
       </details>
