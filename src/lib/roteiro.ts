@@ -29,6 +29,10 @@ export type Parte = {
   fala: string;
   /** a fala é só um exemplo (ex.: resposta de um convidado, que fala com as próprias palavras) */
   exemplo?: boolean;
+  /** texto original da marca: quando existe, a fala aparece como ajuste (riscado o que saiu, verde o que entrou) */
+  antes?: string;
+  /** idem pra indicação de tela */
+  telaAntes?: string;
   /** quem fala (chave de RoteiroConteudo.falantes): pinta a fala com a cor da pessoa */
   falante?: string;
   tela?: string;

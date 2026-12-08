@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, CheckCircle2, Eye, ImagePlus, Plus, Sparkles, Star, Trash2, X } from "lucide-react";
 import { LINGUAS, corDe, letraDoGancho, traduzir, type Lingua, type Nota, type RoteiroPublico } from "@/lib/roteiro";
 import { RoteiroCtx, quando, useRoteiro } from "./contexto";
-import Campo from "./Campo";
+import Campo, { Diff } from "./Campo";
 import Midia from "./Midia";
 import { TEXTOS, type Textos } from "./textos";
 
@@ -809,6 +809,12 @@ function Secao({
                         </div>
                       </div>
                     ) : (
+                      p.antes != null ? (
+                      <div>
+                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[.1em] text-[#13703A]">Ajuste · riscado como estava, em verde como fica</p>
+                        <p className="text-[16px] leading-[1.6]"><Diff de={p.antes} para={x} /></p>
+                      </div>
+                      ) : (
                       <div
                         className={`space-y-2.5 text-[16px] leading-[1.6] ${p.falante && c.falantes?.[p.falante] ? "border-l-4 pl-3" : ""}`}
                         style={p.falante && c.falantes?.[p.falante] ? { borderColor: c.falantes[p.falante] } : undefined}
@@ -817,12 +823,13 @@ function Secao({
                           <p key={j}>{par}</p>
                         ))}
                       </div>
+                      )
                     )
                   }
                 />
               )}
               {(p.tela || lara) && (
-                <Campo alvo={`parte:${p.id}:tela`} texto={p.tela ?? ""} vazio="o que aparece na tela" render={(x) => <Tela>{x}</Tela>} />
+                <Campo alvo={`parte:${p.id}:tela`} texto={p.tela ?? ""} vazio="o que aparece na tela" render={(x) => <Tela>{p.telaAntes != null ? <Diff de={p.telaAntes} para={x} /> : x}</Tela>} />
               )}
               <Midia bloco={`parte:${p.id}`} fotos={p.fotos} refs={p.refs} />
             </div>
