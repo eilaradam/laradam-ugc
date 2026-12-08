@@ -210,21 +210,45 @@ function Formulario({
   );
 }
 
-/** Ajuste em dois blocos: como estava (todo riscado) e como fica (só o que entrou em verde). */
+/** Ajuste frase a frase: a frase que mudou aparece inteira riscada e, logo embaixo, a frase nova. */
+const frases = (t: string) => t.split(/(?<=[.!?])\s+/).map((f) => f.trim()).filter(Boolean);
 export function AntesDepois({ de, para }: { de: string; para: string }) {
+  const a = frases(de), b = frases(para);
+  // maior sequência de frases iguais (LCS), pra saber o que ficou igual
+  const L = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let x = a.length - 1; x >= 0; x--) for (let y = b.length - 1; y >= 0; y--) L[x][y] = a[x] === b[y] ? L[x + 1][y + 1] + 1 : Math.max(L[x + 1][y], L[x][y + 1]);
+  const blocos: { igual?: string; sai: string[]; entra: string[] }[] = [];
+  let x = 0, y = 0, sai: string[] = [], entra: string[] = [];
+  const fecha = () => { if (sai.length || entra.length) blocos.push({ sai, entra }); sai = []; entra = []; };
+  while (x < a.length || y < b.length) {
+    if (x < a.length && y < b.length && a[x] === b[y]) { fecha(); blocos.push({ igual: a[x], sai: [], entra: [] }); x++; y++; }
+    else if (y < b.length && (x >= a.length || L[x][y + 1] >= L[x + 1][y])) entra.push(b[y++]);
+    else sai.push(a[x++]);
+  }
+  fecha();
   return (
-    <>
-      <p className="text-[11px] font-bold uppercase tracking-[.1em] text-[#B4321F]">Como estava</p>
-      <p className="mt-1 text-[14px] leading-[1.6] text-[#8C6A64] line-through decoration-[#B4321F]/60">{de}</p>
-      <p className="mt-3 text-[11px] font-bold uppercase tracking-[.1em] text-[#13703A]">Como fica</p>
-      <p className="mt-1">
-        {diffPalavras(de, para).map((p, i) =>
-          p.tipo === "igual" ? <span key={i}>{p.t}</span> : p.tipo === "saiu" ? null : (
-            <ins key={i} className="rounded-sm bg-[#DDF5E6] font-medium text-[#13703A] no-underline">{p.t}</ins>
-          )
-        )}
-      </p>
-    </>
+    <div className="space-y-3">
+      {blocos.map((k, n) =>
+        k.igual ? (
+          <p key={n}>{k.igual}</p>
+        ) : (
+          <div key={n} className="rounded-xl border border-[var(--rt-linha)] bg-white px-3.5 py-2.5">
+            {k.sai.length > 0 && (
+              <>
+                <p className="text-[10.5px] font-bold uppercase tracking-[.1em] text-[#B4321F]">Como estava</p>
+                <p className="mt-0.5 text-[14.5px] leading-[1.55] text-[#9B7A74] line-through decoration-[#B4321F]/60">{k.sai.join(" ")}</p>
+              </>
+            )}
+            {k.entra.length > 0 && (
+              <>
+                <p className={`${k.sai.length ? "mt-2.5" : ""} text-[10.5px] font-bold uppercase tracking-[.1em] text-[#13703A]`}>Como fica</p>
+                <p className="mt-0.5 font-medium text-[#13703A]">{k.entra.join(" ")}</p>
+              </>
+            )}
+          </div>
+        )
+      )}
+    </div>
   );
 }
 
