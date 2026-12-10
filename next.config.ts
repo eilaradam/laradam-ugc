@@ -6,9 +6,6 @@ const nextConfig: NextConfig = {
       // A pagina /bio e um site estatico servido de public/bio/
       { source: "/bio", destination: "/bio/index.html" },
       { source: "/bio/", destination: "/bio/index.html" },
-      // Proposta do Replit (HTML estatico em public/replit/)
-      { source: "/replit", destination: "/replit/index.html" },
-      { source: "/replit/", destination: "/replit/index.html" },
       // Pagina de UGC para marcas de supermercado (HTML estatico em public/mercado/)
       { source: "/mercado", destination: "/mercado/index.html" },
       { source: "/mercado/", destination: "/mercado/index.html" },
