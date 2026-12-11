@@ -173,6 +173,32 @@ export async function atualizarEscritorio() {
     };
   });
 
+  // Nossa vida (Lara e Isa): a lista mora na linha privada _vida; aqui só vira cartão.
+  try {
+    const { data } = await supabaseAdmin().from("escritorio_agentes").select("dados").eq("id", "_vida").maybeSingle();
+    const vida = (data?.dados ?? {}) as { itens?: Linha[]; fixo?: Record<string, { t: string; l: string[]; fechado?: boolean }[]> };
+    const prox = (i: Linha) => (i.quando ? String(i.quando) : i.cada && i.feito ? maisDias(String(i.feito), Number(i.cada)) : "");
+    const ags = [...new Set([...(vida.itens ?? []).map((i) => String(i.ag)), ...Object.keys(vida.fixo ?? {})])];
+    for (const ag of ags) {
+      const its = (vida.itens ?? []).filter((i) => i.ag === ag && !i.fora && (i.cada || !i.feito));
+      const marcado = its.filter((i) => i.marcado && prox(i) >= hoje).sort((a, b) => prox(a).localeCompare(prox(b)));
+      const urg = its.filter((i) => i.urg && !marcado.includes(i));
+      const tarde = its.filter((i) => !urg.includes(i) && !marcado.includes(i) && prox(i) && prox(i) <= hoje);
+      const vem = its.filter((i) => !urg.includes(i) && !tarde.includes(i) && !marcado.includes(i) && prox(i)).sort((a, b) => prox(a).localeCompare(prox(b)));
+      const sem = its.filter((i) => !prox(i) && !urg.includes(i));
+      const li = (i: Linha) => `<b>${esc(i.quem)}</b>: ${esc(i.t)}${prox(i) ? `, ${br(prox(i))}` : ""}${i.obs ? `<br><span class="ob">${esc(i.obs)}</span>` : ""}`;
+      const fixo = (vida.fixo?.[ag] ?? []).map((f) => (f.fechado ? `<details><summary><b>${esc(f.t)}</b></summary><ul>${f.l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : lista(esc(f.t), f.l.map(esc)))).join("");
+      const precisa = urg.length + tarde.length;
+      const um = urg[0] ?? tarde[0] ?? marcado[0] ?? vem[0];
+      cartoes.push({
+        id: ag,
+        estado: precisa ? "ajuda" : "on",
+        resumo: um ? `${um.quem}: ${um.t}${prox(um) ? `, ${br(prox(um))}` : ""}.` : "Tudo em dia.",
+        html: lista("🔴 Primeiro", urg.map(li)) + lista("Está na hora", tarde.map(li)) + lista("Marcado", marcado.map(li)) + lista("Próximos", vem.map(li)) + lista("Falta marcar o dia", sem.map(li)) + fixo,
+      });
+    }
+  } catch {}
+
   // Chefe: o recado único do dia
   await ler(async () => {
     const hojePost = posts.filter((x) => String(x.data).slice(0, 10) === hoje);
