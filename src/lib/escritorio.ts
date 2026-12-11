@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 
 type Linha = Record<string, unknown>;
 export type Notas = {
-  palpites: Record<string, { tipo: "certo" | "talvez" | "atencao"; texto: string; data?: string }>;
+  palpites: Record<string, { tipo: "certo" | "talvez" | "atencao"; texto: string; data?: string; cobranca?: string }>;
   nao: Record<string, string>;
   conferir: Record<string, { texto: string }>;
 };
@@ -77,6 +77,7 @@ export async function atualizarEscritorio() {
     estado: atrasados.length || confirmar.length ? "ajuda" : "on",
     resumo: `${reais(soma(atrasados))} pra cobrar. ${reais(soma(vaiCair))} ainda vai cair no prazo.`,
     html: lista(`Cobrar · ${reais(soma(atrasados))}`, atrasados.map((c) => item(c, notas.palpites[String(c.id)]?.tipo === "atencao" ? `. ${esc(notas.palpites[String(c.id)].texto)}` : vencimento(c) ? `, venceu ${br(vencimento(c)!)}` : ""))) +
+      atrasados.map((c) => `<details><summary>Mensagem pronta: ${esc(c.nome)}</summary><p class="ob">${esc(notas.palpites[String(c.id)]?.cobranca ?? `Oi, tudo bem? Passando pra saber do pagamento de ${String(c.nome).trim()}, de ${reais(valor(c))}${vencimento(c) ? `, que estava previsto pra ${br(vencimento(c)!)}` : ""}. Consegue ver uma previsão pra mim? Obrigada!`)}</p></details>`).join("") +
       lista(`Parece que já caiu · ${reais(soma(confirmar))}`, confirmar.map((c) => item(c))) +
       lista(`Vai cair · ${reais(soma(vaiCair))}`, vaiCair.slice(0, 6).map((c) => item(c, `, ${br(vencimento(c)!)}`)).concat(vaiCair.length > 6 ? [`e mais ${vaiCair.length - 6}`] : [])) +
       lista(`Sem data · ${reais(soma(semData))}`, semData.slice(0, 6).map((c) => item(c)).concat(semData.length > 6 ? [`e mais ${semData.length - 6}`] : [])),
@@ -97,7 +98,7 @@ export async function atualizarEscritorio() {
     html: lista("Com você, vencido", tarde.map((c) => `${esc(c.nome)}: ${emoji[String(c.status)]}, ${br(prazo(c))}`)) +
       lista("Próximos 7 dias", breve.map((c) => `${esc(c.nome)}: ${br(prazo(c))}`)) +
       lista("Esperando a marca aprovar", marcaDeve.map((c) => `${esc(c.nome)}, desde ${br(prazo(c))}`)) +
-      `<p class="ob">${producao.filter((c) => !prazo(c)).length} trabalhos estão sem prazo.</p>`,
+      lista("Sem prazo: me fala a data", suaVez.filter((c) => !prazo(c)).map((c) => esc(c.nome))),
   }));
 
   await ler(async () => {
@@ -109,20 +110,26 @@ export async function atualizarEscritorio() {
   });
 
   await ler(async () => {
-    const { count, error } = await supabaseAdmin().from("ig_deliveries").select("id", { count: "exact", head: true }).gte("ts", sete);
+    const { count, error } = await supabaseAdmin().from("ig_deliveries").select("id", { count: "exact", head: true }).neq("tipo", "follow_check").eq("status", "ok").gte("ts", sete);
     if (error) throw error;
     const a = await todas("ig_automations", "nome, active", (q) => q.eq("active", true));
     const semNome = a.filter((x) => !String(x.nome ?? "").trim()).length;
-    return { id: "Automação", estado: "on", resumo: `${count ?? 0} ações em 7 dias, ${a.length} automações ligadas.`, html: semNome ? `<p>${semNome} automações estão sem nome.</p>` : "" };
+    return { id: "Automação", estado: "on", resumo: `${count ?? 0} mensagens entregues em 7 dias, ${a.length} automações ligadas.`, html: semNome ? `<p>${semNome} automações estão sem nome.</p>` : "" };
   });
 
   let posts: Linha[] = [];
   await ler(async () => {
     const p = await todas("conteudo_perfil", "titulo, data, status");
     posts = p.filter((x) => x.data && !["postado", "publicado"].includes(String(x.status)));
-    const semana = posts.filter((x) => String(x.data) >= hoje && String(x.data) <= maisDias(hoje, 7)).sort((a, b) => String(a.data).localeCompare(String(b.data)));
-    const paradas = posts.filter((x) => String(x.data) < hoje);
-    return { id: "Pauta", estado: semana.length ? "on" : "ajuda", resumo: `${semana.length} posts nos próximos 7 dias, ${paradas.length} ideias paradas.`, html: lista("Vem aí", semana.map((x) => `${br(String(x.data))}: ${esc(x.titulo)}`)) + lista("Paradas, dá pra usar", paradas.slice(0, 8).map((x) => esc(x.titulo))) };
+    const ordem = [...posts].sort((a, b) => String(a.data).localeCompare(String(b.data)));
+    const vem = ordem.filter((x) => String(x.data) >= hoje);
+    const paradas = ordem.filter((x) => String(x.data) < hoje);
+    return {
+      id: "Pauta",
+      estado: vem.length ? "on" : "ajuda",
+      resumo: vem.length ? `${vem.length} posts marcados. O próximo é dia ${br(String(vem[0].data))}.` : `Nada marcado, ${paradas.length} ideias paradas.`,
+      html: lista("Vem aí", vem.slice(0, 6).map((x) => `${br(String(x.data))}: ${esc(x.titulo)}`)) + lista("Paradas, dá pra usar", paradas.slice(0, 8).map((x) => esc(x.titulo))),
+    };
   });
 
   await ler(async () => {
@@ -140,7 +147,30 @@ export async function atualizarEscritorio() {
     const urls = ["https://ugc.laradam.com/", "https://creators.laradam.com/", "https://ugc.laradam.com/rotina", "https://ugc.laradam.com/pagamentos", "https://ugc.laradam.com/widget", "https://ugc.laradam.com/ugc2027", "https://ugc.laradam.com/raiox"];
     const ok = await Promise.all(urls.map((u) => fetch(u, { cache: "no-store", signal: AbortSignal.timeout(8000) }).then((r) => r.ok).catch(() => false)));
     const ruins = urls.filter((_, i) => !ok[i]);
-    return { id: "Vigia", estado: ruins.length ? "ajuda" : "on", resumo: ruins.length ? `${ruins.length} página fora do ar.` : "Tudo de pé.", html: lista("Fora do ar", ruins.map(esc)) + `<p>${urls.length} páginas conferidas.</p>` };
+    const db = supabaseAdmin();
+    const [tk, mac, falhas] = await Promise.all([
+      db.from("ig_token_status").select("expires_at, last_ok").eq("id", "main").maybeSingle(),
+      db.from("escritorio_agentes").select("dados, rodou_em").eq("id", "_mac").maybeSingle(),
+      db.from("ig_deliveries").select("id", { count: "exact", head: true }).gte("ts", maisDias(hoje, -1)).or("status.ilike.erro%,status.ilike.falh%"),
+    ]);
+    const problemas = ruins.map((x) => `Página fora do ar: ${esc(x)}`);
+    const vale = String(tk.data?.expires_at ?? "").slice(0, 10);
+    if (tk.error || !tk.data?.last_ok || vale < maisDias(hoje, 10)) problemas.push("A conexão do Instagram precisa ser renovada");
+    if ((falhas.count ?? 0) > 5) problemas.push(`${falhas.count} mensagens do Instagram falharam desde ontem`);
+    const hora = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "2-digit", hourCycle: "h23" }));
+    const visto = mac.data?.rodou_em ? Date.now() - Date.parse(String(mac.data.rodou_em)) : Infinity;
+    const m = (mac.data?.dados ?? {}) as { robo?: boolean; estagiario?: boolean };
+    if (hora >= 9 && hora < 21 && visto > 2 * 36e5) problemas.push("O Mac está desligado, então o robô da plataforma não roda");
+    else if (visto < 2 * 36e5) {
+      if (m.robo === false) problemas.push("O robô da plataforma parou");
+      if (m.estagiario === false) problemas.push("O Estagiário parou");
+    }
+    return {
+      id: "Vigia",
+      estado: problemas.length ? "ajuda" : "on",
+      resumo: problemas.length ? `${problemas.length} coisa pra ver: ${problemas[0]}.` : "Tudo de pé.",
+      html: lista("Precisa olhar", problemas) + `<ul><li>${urls.length} páginas conferidas</li>${vale ? `<li>Instagram conectado até ${br(vale)}</li>` : ""}${visto < 2 * 36e5 ? "<li>Mac e robôs conferidos</li>" : ""}</ul>`,
+    };
   });
 
   // Chefe: o recado único do dia

@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase";
 import { atualizarEscritorio, esc, gravarNotas, lerNotas } from "@/lib/escritorio";
 
@@ -10,11 +10,16 @@ export const dynamic = "force-dynamic";
 
 const FEITOS = ["aprovado", "postado"];
 
-function autorizado(req: Request) {
-  const esperada = process.env.FINANCEIRO_CHAVE ?? "";
+// Vale a FINANCEIRO_CHAVE do servidor ou a chave da rotina, guardada só como hash no banco.
+async function autorizado(req: Request) {
   const recebida = req.headers.get("x-financeiro") ?? "";
-  if (esperada.length < 32 || recebida.length !== esperada.length) return false;
-  return timingSafeEqual(Buffer.from(recebida), Buffer.from(esperada));
+  if (recebida.length < 32 || recebida.length > 200) return false;
+  const igual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  const esperada = process.env.FINANCEIRO_CHAVE ?? "";
+  if (esperada.length >= 32 && igual(recebida, esperada)) return true;
+  const { data } = await supabaseAdmin().from("escritorio_agentes").select("dados").eq("id", "_chave_financeiro").maybeSingle();
+  const hash = String((data?.dados as { sha256?: string } | null)?.sha256 ?? "");
+  return hash.length === 64 && igual(createHash("sha256").update(recebida).digest("hex"), hash);
 }
 
 const maisDias = (d: string, n: number) => {
@@ -26,7 +31,7 @@ const prazoDias = (p: unknown) => Number(String(p ?? "").match(/\d+/)?.[0] ?? 30
 const hojeSP = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 
 export async function GET(req: Request) {
-  if (!autorizado(req)) return Response.json({ error: "Chave inválida" }, { status: 401 });
+  if (!(await autorizado(req))) return Response.json({ error: "Chave inválida" }, { status: 401 });
 
   const { data, error } = await supabaseAdmin()
     .from("conteudos")
@@ -76,7 +81,7 @@ const txt = (v: unknown, n: number) => esc(String(v ?? "").slice(0, n));
 const CSS = "<style>.fin{display:grid;gap:26px;font-size:16px;line-height:1.4}.fin h4{margin:0 0 10px;font-size:18px}.fin-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fin-t div{border-radius:18px;padding:18px;background:#FDF6CF}.fin-t div+div{background:#141414;color:#fff}.fin-t b{display:block;font-size:clamp(24px,3.4vw,36px);letter-spacing:-.03em;line-height:1.15;white-space:nowrap}.fin-b{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px 12px;align-items:center}.fin-b i{display:block;height:14px;border-radius:9px;background:#141414}.fin-b b{white-space:nowrap}.fin small{display:block;font-size:14px;color:#55534E}.fin-d{display:grid;grid-template-columns:1fr auto;gap:10px 12px}.fin-d b{white-space:nowrap}</style>";
 
 export async function POST(req: Request) {
-  if (!autorizado(req)) return Response.json({ error: "Chave inválida" }, { status: 401 });
+  if (!(await autorizado(req))) return Response.json({ error: "Chave inválida" }, { status: 401 });
   let b: Record<string, unknown>;
   try {
     b = await req.json();
