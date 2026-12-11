@@ -71,6 +71,8 @@ export type RoteiroConteudo = {
   grupo?: string;
   /** título que junta roteiros seguidos do mesmo grupo (ex.: "01 · Forno Napoli") e vira item do índice */
   secao?: string;
+  /** os roteiros do grupo aparecem em faixas compridas, uma embaixo da outra, que abrem ao clicar */
+  lista?: boolean;
   /** rótulo em cima do título (ex.: "Opção C · versão mais recente"); sem ele, "Roteiro N" */
   rotulo?: string;
   /** os ganchos não são pra escolher: todos são gravados (ex.: com preço e sem preço) */

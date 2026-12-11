@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Check, CheckCircle2, Eye, ImagePlus, Plus, Sparkles, Star, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CheckCircle2, ChevronDown, Eye, ImagePlus, Plus, Sparkles, Star, Trash2, X } from "lucide-react";
 import { LINGUAS, corDe, letraDoGancho, traduzir, type Lingua, type Nota, type RoteiroPublico } from "@/lib/roteiro";
 import { RoteiroCtx, quando, useRoteiro } from "./contexto";
 import Campo, { AntesDepois } from "./Campo";
@@ -151,6 +151,16 @@ export default function RoteiroPage({ itens: iniciais, atual, lang }: Props) {
   const videosEscolha = [...new Set(itens.map((x) => x.roteiro.conteudo.secao).filter(Boolean))];
   const aprovadaDaSecao = (secao?: string) => itens.find((o) => o.roteiro.conteudo.secao === secao && o.roteiro.aprovado_em);
   const [opcaoAberta, setOpcaoAberta] = useState(() => Math.max(0, itens.findIndex((x) => x.roteiro.aprovado_em)));
+  // Lista: cada roteiro é uma faixa comprida que abre ao clicar (dá pra deixar várias abertas).
+  const lista = !escolhaUnica && varios && itens.some((x) => x.roteiro.conteudo.lista);
+  const [abertosLista, setAbertosLista] = useState<Set<string>>(() => new Set(atual !== itens[0].roteiro.slug ? [atual] : []));
+  const alternarLista = (slug: string) =>
+    setAbertosLista((e) => {
+      const n = new Set(e);
+      if (n.has(slug)) n.delete(slug);
+      else n.add(slug);
+      return n;
+    });
   const alternarOpcao = (i: number, slug: string) => {
     const abrir = opcaoAberta !== i;
     setOpcaoAberta(abrir ? i : -1);
@@ -347,6 +357,26 @@ export default function RoteiroPage({ itens: iniciais, atual, lang }: Props) {
                 </Fragment>
               );
             }
+            if (lista) {
+              const on = abertosLista.has(x.roteiro.slug);
+              const comentarios = x.notas.filter((m) => m.status === "aberta" && m.tipo !== "resposta").length;
+              return (
+                <div key={x.roteiro.slug} className={`${k === 0 ? "mt-5" : "mt-3"} rounded-2xl border bg-white ${on ? "border-[var(--rt-roxo)]" : "border-[var(--rt-linha)]"}`}>
+                  <button onClick={() => alternarLista(x.roteiro.slug)} aria-expanded={on} className="flex w-full items-center gap-4 rounded-2xl p-4 text-left md:px-6 md:py-5">
+                    <span className="w-7 shrink-0 text-[28px] font-extrabold leading-none text-[var(--rt-roxo)]">{k + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-bold leading-snug tracking-tight">{c.titulo}</span>
+                      <span className={`mt-0.5 block text-[13px] ${x.roteiro.aprovado_em ? "font-semibold text-[#13703A]" : "text-[var(--rt-muted)]"}`}>
+                        {[x.roteiro.aprovado_em ? t.aprovadoCurto : t.emRevisao, comentarios > 0 ? t.comentarios(comentarios) : null].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    {x.roteiro.aprovado_em && <CheckCircle2 size={20} className="shrink-0 text-[#13703A]" />}
+                    <ChevronDown size={22} className={`shrink-0 text-[var(--rt-roxo)] transition-transform ${on ? "rotate-180" : ""}`} />
+                  </button>
+                  {on && <div className="border-t border-[var(--rt-linha)] px-3.5 pb-5 pt-5 md:px-6">{conteudo}</div>}
+                </div>
+              );
+            }
             // no modo gravação, cada roteiro aprovado começa como uma linha; abre só na hora de gravar
             if (soAprovados && !abertosGravar.has(x.roteiro.slug)) {
             return (
@@ -536,15 +566,15 @@ function Secao({
     <section
       id={roteiro.slug}
       className={`scroll-mt-16 ${
-        c.escolhaUnica ? "" : abre ? "mt-8" : dentro ? "mt-14 border-t border-[var(--rt-linha)] pt-12" : varios && n > 1 ? "mt-16 border-t-2 border-[var(--rt-ink)] pt-12" : ""
+        c.escolhaUnica || c.lista ? "" : abre ? "mt-8" : dentro ? "mt-14 border-t border-[var(--rt-linha)] pt-12" : varios && n > 1 ? "mt-16 border-t-2 border-[var(--rt-ink)] pt-12" : ""
       }`}
     >
-      {varios && !c.escolhaUnica && (
+      {varios && !c.escolhaUnica && !c.lista && (
         <p className={`${n === 1 && !abre ? "mt-8" : ""} text-[12px] font-bold uppercase tracking-[.12em] text-[var(--rt-roxo)]`}>
           {c.rotulo ?? `${t.roteiro} ${n}`}
         </p>
       )}
-      {(!c.escolhaUnica || lara) && (
+      {((!c.escolhaUnica && !c.lista) || lara) && (
       <Campo
         alvo="geral:titulo"
         texto={c.titulo ?? "Roteiro de vídeo"}
