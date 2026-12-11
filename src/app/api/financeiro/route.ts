@@ -67,8 +67,14 @@ export async function GET(req: Request) {
     .filter((c) => c.status_pagamento === "pago")
     .map((c) => ({ id: c.id, nome: c.nome, cliente: c.cliente, valor: valor(c), data_pagamento: c.data_pagamento ?? null }));
 
+  // Contas a pagar do painel Dinheiro, pra rotina achar no banco o que já foi pago.
+  const { data: din } = await supabaseAdmin().from("escritorio_agentes").select("dados").eq("id", "_dinheiro").maybeSingle();
+  const obrigacoes = (((din?.dados ?? {}) as { obrigacoes?: Record<string, unknown>[] }).obrigacoes ?? [])
+    .filter((o) => !o.pago)
+    .map((o) => ({ id: o.id, nome: o.nome, valor: o.valor, vence: o.vence, imposto: !!o.imposto, divida: !!o.divida, estimado: !!o.estimado }));
+
   return Response.json(
-    { hoje, valores: "brutos, sem imposto", a_receber, a_produzir, recebidos },
+    { hoje, valores: "brutos, sem imposto", a_receber, a_produzir, recebidos, obrigacoes },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -112,7 +118,14 @@ export async function POST(req: Request) {
       const pend = antes.saldos?.find((s) => s.nome === c.nome)?.pendente;
       return { nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor), ...(pend ? { pendente: pend } : {}) };
     });
-    const novo = { ...antes, saldos, dividas: dividas.map((c) => ({ nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor) })), saldos_em: hojeSP() };
+    // Conta a pagar que a rotina achou paga no banco: só marca a data, nunca muda valor nem apaga.
+    const obs = ((din.dados ?? {}) as { obrigacoes?: Record<string, unknown>[] }).obrigacoes ?? [];
+    for (const p of arr(b.pagos)) {
+      const o = obs.find((x) => x.id === p.id && !x.pago);
+      const d = String(p.data ?? "");
+      if (o && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= hojeSP()) o.pago = d;
+    }
+    const novo = { ...antes, obrigacoes: obs, saldos, dividas: dividas.map((c) => ({ nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor) })), saldos_em: hojeSP() };
     await db.from("escritorio_agentes").update({ dados: novo }).eq("id", "_dinheiro");
   }
 
