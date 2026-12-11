@@ -125,7 +125,13 @@ export async function POST(req: Request) {
       const d = String(p.data ?? "");
       if (o && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= hojeSP()) o.pago = d;
     }
-    const novo = { ...antes, obrigacoes: obs, saldos, dividas: dividas.map((c) => ({ nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor) })), saldos_em: hojeSP() };
+    // Entrou e saiu por mês (últimos 6), pro cofrinho da meta e o gráfico do Escritório.
+    const meses = arr(b.meses)
+      .filter((m) => /^\d{4}-\d{2}$/.test(String(m.mes ?? "")))
+      .map((m) => ({ mes: String(m.mes), entrou: Math.round(num(m.entrou)), saiu: Math.round(num(m.saiu)) }))
+      .sort((x, y) => x.mes.localeCompare(y.mes))
+      .slice(-6);
+    const novo = { ...antes, ...(meses.length ? { meses } : {}), obrigacoes: obs, saldos, dividas: dividas.map((c) => ({ nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor) })), saldos_em: hojeSP() };
     await db.from("escritorio_agentes").update({ dados: novo }).eq("id", "_dinheiro");
   }
 
