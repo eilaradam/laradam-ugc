@@ -16,7 +16,10 @@ type Item = {
   data_postagem: string | null;
   nota_fiscal_enviada: boolean | null;
   observacoes: string | null;
+  palpite: { tipo: "certo" | "talvez" | "atencao"; texto: string; data?: string } | null;
+  nao_em: string | null;
 };
+type Conferir = { id: string; nome: string; valor: number; texto: string };
 
 const C = { fundo: "#F2F1ED", roxo: "#6C3CF5", limao: "#DCFB4E", rosa: "#E0307F", preto: "#18181B", suave: "#5B5B66", verde: "#2F8F2F" };
 
@@ -40,6 +43,8 @@ export default function Pagamentos() {
   const [itens, setItens] = useState<Item[] | null>(null);
   const [hoje, setHoje] = useState("");
   const [erro, setErro] = useState("");
+  const [conferir, setConferir] = useState<Conferir[]>([]);
+  const [feito, setFeito] = useState<{ id: string; nome: string } | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
 
   const carregar = useCallback(async (k: string) => {
@@ -48,6 +53,7 @@ export default function Pagamentos() {
     const j = await r.json();
     setItens(j.itens);
     setHoje(j.hoje);
+    setConferir(j.conferir ?? []);
   }, []);
 
   useEffect(() => {
@@ -61,23 +67,28 @@ export default function Pagamentos() {
   }, [carregar]);
 
   const mudar = async (id: string, corpo: Record<string, unknown>) => {
-    await fetch(`/api/pagamentos?k=${encodeURIComponent(chave)}`, {
+    const r = await fetch(`/api/pagamentos?k=${encodeURIComponent(chave)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, ...corpo }),
     });
+    if (!r.ok) return window.alert("Não salvou. Tenta de novo.");
+    setFeito(corpo.acao === "recebi" ? { id, nome: itens?.find((x) => x.id === id)?.nome ?? "" } : null);
     await carregar(chave);
   };
 
   const g = useMemo(() => {
     const xs = itens ?? [];
-    const comValor = xs.filter((x) => x.valor > 0);
+    const todos = xs.filter((x) => x.valor > 0);
+    const dicas = todos.filter((x) => x.palpite && !x.nao_em);
+    const comValor = todos.filter((x) => !dicas.includes(x));
     return {
+      dicas,
       atrasados: comValor.filter((x) => x.atrasado),
       noPrazo: comValor.filter((x) => x.terminei && !x.atrasado),
       semData: comValor.filter((x) => !x.terminei),
       semValor: xs.filter((x) => x.valor <= 0),
-      total: comValor.reduce((s, x) => s + x.valor, 0),
+      total: todos.reduce((s, x) => s + x.valor, 0),
       totalAtrasado: comValor.filter((x) => x.atrasado).reduce((s, x) => s + x.valor, 0),
     };
   }, [itens]);
@@ -111,12 +122,36 @@ export default function Pagamentos() {
         {erro && <p className="mt-6 rounded-2xl bg-white p-4 text-sm">{erro}</p>}
         {!itens && !erro && <p className="mt-6 text-sm" style={{ color: C.suave }}>Carregando…</p>}
 
+        {secao("Olha esses primeiro", g.dicas, C.verde)}
+        {conferir.length > 0 && (
+          <section className="mt-7">
+            <h2 className="text-sm font-bold uppercase tracking-[0.14em]" style={{ color: C.roxo }}>Estão como pagos, mas não achei no banco · {conferir.length}</h2>
+            <div className="mt-2 divide-y divide-black/5 overflow-hidden rounded-2xl bg-white shadow-sm">
+              {conferir.map((c) => (
+                <div key={c.id} className="px-3 py-3">
+                  <p className="flex justify-between gap-2 text-[15px] font-bold"><span>{nomeLimpo(c.nome)}</span><span>{reais(c.valor)}</span></p>
+                  {c.texto && <p className="mt-0.5 text-sm" style={{ color: C.suave }}>{c.texto}</p>}
+                  <div className="mt-2 flex gap-2">
+                    <button type="button" className="min-h-11 flex-1 rounded-xl text-sm font-bold text-white" style={{ background: C.verde }} onClick={() => mudar(c.id, { acao: "confere_sim" })}>Caiu sim</button>
+                    <button type="button" className="min-h-11 flex-1 rounded-xl border border-black/15 text-sm font-bold" onClick={() => mudar(c.id, { acao: "confere_nao" })}>Não caiu</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
         {secao("Passou do prazo", g.atrasados, C.rosa)}
         {secao("Sem data: marca quando terminou", g.semData, C.roxo)}
         {secao("Dentro do prazo", g.noPrazo)}
         {secao("Sem valor no admin", g.semValor)}
         {itens && itens.length === 0 && <p className="mt-6 rounded-2xl bg-white p-4 text-sm">Tudo recebido 💚</p>}
       </div>
+      {feito && (
+        <div className="fixed inset-x-4 bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-lg" style={{ background: C.preto }} role="status">
+          <span className="min-w-0 truncate">Recebido: {nomeLimpo(feito.nome)}</span>
+          <button type="button" className="min-h-11 shrink-0 underline" onClick={() => mudar(feito.id, { acao: "desfazer" })}>Desfazer</button>
+        </div>
+      )}
     </main>
   );
 }
@@ -138,6 +173,21 @@ function Cartao({ x, hoje, aberto, abrir, mudar }: {
         <span className="text-right text-[14px] font-bold">{x.valor > 0 ? reais(x.valor) : "—"}</span>
       </button>
 
+      <div className="px-3 pb-3">
+        {x.palpite && !x.nao_em && (
+          <p className="mb-2 rounded-xl px-3 py-2 text-sm" style={{ background: x.palpite.tipo === "atencao" ? "#FCE4EE" : x.palpite.tipo === "certo" ? "#E3F3E0" : "#F4F1FF" }}>{x.palpite.texto}</p>
+        )}
+        {x.valor > 0 && (
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={salvando} onClick={() => fazer({ acao: "recebi", data_pagamento: x.palpite?.tipo !== "atencao" ? (x.palpite?.data ?? null) : null })}
+              className="min-h-11 flex-1 rounded-xl text-sm font-bold text-white disabled:opacity-50" style={{ background: C.verde }}>Recebi</button>
+            {x.nao_em
+              ? <span className="flex-1 text-center text-sm" style={{ color: C.suave }}>ainda não, {dataBonita(x.nao_em).slice(0, 5)}</span>
+              : <button type="button" disabled={salvando} onClick={() => fazer({ acao: "ainda_nao" })} className="min-h-11 flex-1 rounded-xl border border-black/15 text-sm font-bold disabled:opacity-50">Ainda não</button>}
+          </div>
+        )}
+      </div>
+
       {aberto && (
         <div className="border-t border-black/5 px-4 pb-4 pt-3 text-[15px]">
           {x.cliente && <p style={{ color: C.suave }}>{x.cliente}</p>}
@@ -156,12 +206,6 @@ function Cartao({ x, hoje, aberto, abrir, mudar }: {
               onChange={(ev) => ev.target.value && fazer({ terminei: ev.target.value })} />
           </label>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button type="button" disabled={salvando} onClick={() => fazer({ acao: "recebi" })}
-              className="rounded-xl px-4 py-2.5 text-sm font-bold disabled:opacity-50" style={{ background: C.verde, color: "#fff" }}>
-              💚 Recebi hoje
-            </button>
-          </div>
         </div>
       )}
     </article>

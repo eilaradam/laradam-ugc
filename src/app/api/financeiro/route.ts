@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase";
+import { atualizarEscritorio, esc, gravarNotas, lerNotas } from "@/lib/escritorio";
 
 // Leitura para o sistema financeiro (Pluggy): o que vou receber, o que ainda vou produzir e o que já recebi.
-// Só leitura. Chave própria (FINANCEIRO_CHAVE) no header x-financeiro, separada da chave da rotina.
+// GET lê; POST só atualiza o cartão Financeiro do Escritório e os palpites de pagamento. Chave própria (FINANCEIRO_CHAVE) no header x-financeiro, separada da chave da rotina.
 // Mesma tabela da aba Conteúdos do admin.
 
 export const dynamic = "force-dynamic";
@@ -65,4 +66,51 @@ export async function GET(req: Request) {
     { hoje, valores: "brutos, sem imposto", a_receber, a_produzir, recebidos },
     { headers: { "Cache-Control": "no-store" } },
   );
+}
+
+// A rotina da noite manda o retrato do dinheiro. Nunca marca trabalho como pago: só deixa um palpite pra Lara confirmar.
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const real = (v: number) => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const arr = (v: unknown) => (Array.isArray(v) ? v.slice(0, 12) : []) as Record<string, unknown>[];
+const txt = (v: unknown, n: number) => esc(String(v ?? "").slice(0, n));
+const CSS = "<style>.fin{display:grid;gap:26px;font-size:16px;line-height:1.4}.fin h4{margin:0 0 10px;font-size:18px}.fin-t{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fin-t div{border-radius:18px;padding:18px;background:#FDF6CF}.fin-t div+div{background:#141414;color:#fff}.fin-t b{display:block;font-size:clamp(24px,3.4vw,36px);letter-spacing:-.03em;line-height:1.15;white-space:nowrap}.fin-b{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:8px 12px;align-items:center}.fin-b i{display:block;height:14px;border-radius:9px;background:#141414}.fin-b b{white-space:nowrap}.fin small{display:block;font-size:14px;color:#55534E}.fin-d{display:grid;grid-template-columns:1fr auto;gap:10px 12px}.fin-d b{white-space:nowrap}</style>";
+
+export async function POST(req: Request) {
+  if (!autorizado(req)) return Response.json({ error: "Chave inválida" }, { status: 401 });
+  let b: Record<string, unknown>;
+  try {
+    b = await req.json();
+  } catch {
+    return Response.json({ error: "JSON inválido" }, { status: 400 });
+  }
+  const contas = arr(b.contas).filter((c) => num(c.valor) > 0);
+  const dividas = arr(b.dividas).filter((c) => num(c.valor) > 0);
+  if (!contas.length) return Response.json({ error: "Sem contas" }, { status: 400 });
+  const soma = (xs: Record<string, unknown>[]) => xs.reduce((s, c) => s + num(c.valor), 0);
+  const maior = Math.max(...contas.map((c) => num(c.valor)));
+  const html = `${CSS}<div class="fin"><div class="fin-t"><div>Guardado<b>${real(soma(contas))}</b></div><div>Devendo<b>${real(soma(dividas))}</b></div></div>` +
+    `<div><h4>Onde está o dinheiro</h4><div class="fin-b">${contas.map((c) => `<span>${txt(c.nome, 30)}</span><i style="width:${Math.max(2, Math.round((num(c.valor) / maior) * 100))}%"></i><b>${real(num(c.valor))}</b>`).join("")}</div></div>` +
+    (dividas.length ? `<div><h4>O que falta pagar</h4><div class="fin-d">${dividas.map((c) => `<span>${txt(c.nome, 30)}<small>${txt(c.obs, 60)}</small></span><b>${real(num(c.valor))}</b>`).join("")}</div></div>` : "") +
+    `<small>Retrato de ${hojeSP().split("-").reverse().slice(0, 2).join("/")}. ${txt(b.aviso, 200)}</small></div>`;
+  const { error } = await supabaseAdmin().from("escritorio_agentes").upsert(
+    { id: "Financeiro", estado: "on", resumo: String(b.resumo ?? "").slice(0, 120) || `${real(soma(contas))} guardado.`, dados: { html }, rodou_em: new Date().toISOString() },
+    { onConflict: "id" },
+  );
+  if (error) return Response.json({ error: "Erro ao gravar" }, { status: 500 });
+
+  const palpites = arr(b.palpites).filter((p) => typeof p.id === "string" && typeof p.texto === "string");
+  if (palpites.length) {
+    const notas = await lerNotas();
+    const { data } = await supabaseAdmin().from("conteudos").select("id").in("id", palpites.map((p) => String(p.id))).neq("status_pagamento", "pago");
+    const vale = new Set((data ?? []).map((c) => String(c.id)));
+    for (const p of palpites) {
+      const id = String(p.id);
+      if (!vale.has(id) || notas.palpites[id] || notas.nao[id]) continue;
+      const data = /^\d{4}-\d{2}-\d{2}$/.test(String(p.data ?? "")) ? String(p.data) : undefined;
+      notas.palpites[id] = { tipo: "talvez", texto: String(p.texto).slice(0, 160), data };
+    }
+    await gravarNotas(notas);
+  }
+  await atualizarEscritorio().catch(() => {});
+  return Response.json({ ok: true });
 }

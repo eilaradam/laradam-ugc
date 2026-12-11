@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { str } from "@/lib/guard";
+import { atualizarEscritorio, gravarNotas, lerNotas } from "@/lib/escritorio";
 
 // Pagamentos que ainda não caíram (mesma tabela da aba Conteúdos do admin).
 // "Terminei em" = data_aprovacao (o ✅ Aprovação do admin): o dia em que o vídeo foi aprovado pela marca.
@@ -60,7 +61,18 @@ export async function GET(req: Request) {
       itens: comValor.map(({ id, nome, valor, dias, vence, atrasado }) => ({ id, nome, valor, dias, vence, atrasado })),
     });
   }
-  return Response.json({ itens, hoje });
+
+  // palpite do banco, "ainda não" e os já pagos que faltam comprovar
+  const notas = await lerNotas();
+  const ids = Object.keys(notas.conferir);
+  const { data: conf } = ids.length
+    ? await supabaseAdmin().from("conteudos").select("id, nome, valor, data_pagamento").in("id", ids).eq("status_pagamento", "pago")
+    : { data: [] };
+  return Response.json({
+    itens: itens.map((i) => ({ ...i, palpite: notas.palpites[i.id] ?? null, nao_em: notas.nao[i.id] ?? null })),
+    conferir: (conf ?? []).map((c) => ({ ...c, valor: Number(c.valor ?? 0), texto: notas.conferir[c.id]?.texto ?? "" })),
+    hoje,
+  });
 }
 
 export async function PATCH(req: Request) {
@@ -74,14 +86,37 @@ export async function PATCH(req: Request) {
   const id = str(body.id, 60);
   if (!id) return Response.json({ error: "Sem id" }, { status: 400 });
   const ehData = (v: unknown) => v === null || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v));
+  const notas = await lerNotas();
+  if (body.acao === "ainda_nao") {
+    notas.nao[id] = hojeSP();
+    await gravarNotas(notas);
+    await atualizarEscritorio().catch(() => {});
+    return Response.json({ ok: true });
+  }
+  if (body.acao === "confere_sim" || body.acao === "confere_nao") {
+    if (!notas.conferir[id]) return Response.json({ error: "Não está na lista" }, { status: 400 });
+    if (body.acao === "confere_nao") {
+      const { error } = await supabaseAdmin().from("conteudos").update({ status_pagamento: "pendente", data_pagamento: null, updated_at: new Date().toISOString() }).eq("id", id);
+      if (error) return Response.json({ error: error.message }, { status: 500 });
+    }
+    delete notas.conferir[id];
+    await gravarNotas(notas);
+    await atualizarEscritorio().catch(() => {});
+    return Response.json({ ok: true });
+  }
   const mudar: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (body.acao === "recebi") {
     mudar.status_pagamento = "pago";
     mudar.data_pagamento = ehData(body.data_pagamento) && body.data_pagamento ? body.data_pagamento : hojeSP();
   }
+  if (body.acao === "desfazer") {
+    mudar.status_pagamento = "pendente";
+    mudar.data_pagamento = null;
+  }
   if ("terminei" in body && ehData(body.terminei)) mudar.data_aprovacao = body.terminei;
   if ("data_pagamento_prevista" in body && ehData(body.data_pagamento_prevista)) mudar.data_pagamento_prevista = body.data_pagamento_prevista;
   const { data: item, error } = await supabaseAdmin().from("conteudos").update(mudar).eq("id", id).select("id").maybeSingle();
   if (error) return Response.json({ error: error.message }, { status: 500 });
+  if (body.acao) await atualizarEscritorio().catch(() => {});
   return Response.json({ item });
 }
