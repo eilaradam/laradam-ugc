@@ -52,7 +52,9 @@ async function todas(tabela: string, colunas: string, filtro?: (q: any) => any):
   return out;
 }
 
-type Cartao = { id: string; estado: string; resumo: string; html: string };
+type Cartao = { id: string; estado: string; resumo: string; html: string; extra?: Record<string, unknown> };
+// Botões Feito e Mudar dia que o Escritório entende (data-feito / data-adiar).
+const botoes = (ag: string, id: unknown, feito = "Feito", etapa = "") => ` <span class="acoes"><button class="btn mini" data-feito="${esc(String(id))}" data-ag="${esc(ag)}"${etapa ? ` data-etapa="${esc(etapa)}"` : ""}>${feito}</button><button class="btn mini" data-adiar="${esc(String(id))}" data-ag="${esc(ag)}">Mudar dia</button></span>`;
 
 export async function atualizarEscritorio() {
   const hoje = hojeSP();
@@ -90,15 +92,18 @@ export async function atualizarEscritorio() {
   const marcaDeve = producao.filter((c) => String(c.status).startsWith("aprovacao") && prazo(c) && prazo(c) < hoje).sort((a, b) => valor(b) - valor(a));
   const breve = suaVez.filter((c) => prazo(c) >= hoje && prazo(c) <= maisDias(hoje, 7));
   const emoji: Record<string, string> = { gravacao: "gravar", edicao: "editar", roteiro: "roteiro" };
+  const prox: Record<string, [string, string]> = { gravacao: ["edicao", "Gravei"], edicao: ["aprovacao_video", "Enviei"], roteiro: ["aprovacao_roteiro", "Enviei"] };
+  const bt = (c: Linha) => { const p = prox[String(c.status)]; return p ? botoes("Entregas", c.id, p[1], p[0]) : ""; };
 
   await ler(async () => ({
     id: "Entregas",
     estado: tarde.length ? "ajuda" : "on",
     resumo: tarde.length ? `${tarde.length} vencidas com você. ${marcaDeve.length} esperando a marca.` : `Nada vencido com você. ${marcaDeve.length} esperando a marca.`,
-    html: lista("Com você, vencido", tarde.map((c) => `${esc(c.nome)}: ${emoji[String(c.status)]}, ${br(prazo(c))}`)) +
-      lista("Próximos 7 dias", breve.map((c) => `${esc(c.nome)}: ${br(prazo(c))}`)) +
+    html: lista("Com você, vencido", tarde.map((c) => `${esc(c.nome)}: ${emoji[String(c.status)]}, ${br(prazo(c))}${bt(c)}`)) +
+      lista("Próximos 7 dias", breve.map((c) => `${esc(c.nome)}: ${emoji[String(c.status)]}, ${br(prazo(c))}${bt(c)}`)) +
       lista("Esperando a marca aprovar", marcaDeve.map((c) => `${esc(c.nome)}, desde ${br(prazo(c))}`)) +
-      lista("Sem prazo: me fala a data", suaVez.filter((c) => !prazo(c)).map((c) => esc(c.nome))),
+      lista("Sem prazo: me fala a data", suaVez.filter((c) => !prazo(c)).map((c) => esc(c.nome) + bt(c))),
+    extra: { gravar: producao.filter((c) => c.status === "gravacao").map((c) => String(c.nome).trim().slice(0, 40)).slice(0, 8) },
   }));
 
   await ler(async () => {
@@ -186,7 +191,7 @@ export async function atualizarEscritorio() {
       const tarde = its.filter((i) => !urg.includes(i) && !marcado.includes(i) && prox(i) && prox(i) <= hoje);
       const vem = its.filter((i) => !urg.includes(i) && !tarde.includes(i) && !marcado.includes(i) && prox(i)).sort((a, b) => prox(a).localeCompare(prox(b)));
       const sem = its.filter((i) => !prox(i) && !urg.includes(i));
-      const li = (i: Linha) => `<b>${esc(i.quem)}</b>: ${esc(i.t)}${prox(i) ? `, ${br(prox(i))}` : ""}${i.obs ? `<br><span class="ob">${esc(i.obs)}</span>` : ""}`;
+      const li = (i: Linha) => `<b>${esc(i.quem)}</b>: ${esc(i.t)}${prox(i) ? `, ${br(prox(i))}` : ""}${botoes(ag, i.id)}${i.obs ? `<br><span class="ob">${esc(i.obs)}</span>` : ""}`;
       const fixo = (vida.fixo?.[ag] ?? []).map((f) => (f.fechado ? `<details><summary><b>${esc(f.t)}</b></summary><ul>${f.l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : lista(esc(f.t), f.l.map(esc)))).join("");
       const precisa = urg.length + tarde.length;
       const um = urg[0] ?? tarde[0] ?? marcado[0] ?? vem[0];
@@ -218,7 +223,7 @@ export async function atualizarEscritorio() {
   });
 
   const agora = new Date().toISOString();
-  const { error } = await supabaseAdmin().from("escritorio_agentes").upsert(cartoes.map((c) => ({ id: c.id, estado: c.estado, resumo: c.resumo, dados: { html: c.html }, rodou_em: agora })), { onConflict: "id" });
+  const { error } = await supabaseAdmin().from("escritorio_agentes").upsert(cartoes.map((c) => ({ id: c.id, estado: c.estado, resumo: c.resumo, dados: { html: c.html, ...(c.extra ?? {}) }, rodou_em: agora })), { onConflict: "id" });
   if (error) throw new Error("escritorio");
   return cartoes.length;
 }
