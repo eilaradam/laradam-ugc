@@ -93,7 +93,7 @@ export async function POST(req: Request) {
   if (!contas.length) return Response.json({ error: "Sem contas" }, { status: 400 });
   const soma = (xs: Record<string, unknown>[]) => xs.reduce((s, c) => s + num(c.valor), 0);
   const maior = Math.max(...contas.map((c) => num(c.valor)));
-  const html = `${CSS}<div class="fin"><div class="fin-t"><div>Guardado<b>${real(soma(contas))}</b></div><div>Devendo<b>${real(soma(dividas))}</b></div></div>` +
+  const html = `${CSS}<div class="fin"><div class="fin-t"><div>Guardado<b>${real(soma(contas))}</b></div><div>Cartões e empréstimo<b>${real(soma(dividas))}</b></div></div>` +
     `<div><h4>Onde está o dinheiro</h4><div class="fin-b">${contas.map((c) => `<span>${txt(c.nome, 30)}</span><i style="width:${Math.max(2, Math.round((num(c.valor) / maior) * 100))}%"></i><b>${real(num(c.valor))}</b>`).join("")}</div></div>` +
     (dividas.length ? `<div><h4>O que falta pagar</h4><div class="fin-d">${dividas.map((c) => `<span>${txt(c.nome, 30)}<small>${txt(c.obs, 60)}</small></span><b>${real(num(c.valor))}</b>`).join("")}</div></div>` : "") +
     `<small>Retrato de ${hojeSP().split("-").reverse().slice(0, 2).join("/")}. ${txt(b.aviso, 200)}</small></div>`;
@@ -102,6 +102,19 @@ export async function POST(req: Request) {
     { onConflict: "id" },
   );
   if (error) return Response.json({ error: "Erro ao gravar" }, { status: 500 });
+
+  // Guarda os números crus pro painel Dinheiro. Só troca saldos e dívidas: o resto da linha é da Lara.
+  const db = supabaseAdmin();
+  const { data: din } = await db.from("escritorio_agentes").select("dados").eq("id", "_dinheiro").maybeSingle();
+  if (din) {
+    const antes = (din.dados ?? {}) as { saldos?: { nome?: string; pendente?: number }[] };
+    const saldos = contas.map((c) => {
+      const pend = antes.saldos?.find((s) => s.nome === c.nome)?.pendente;
+      return { nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor), ...(pend ? { pendente: pend } : {}) };
+    });
+    const novo = { ...antes, saldos, dividas: dividas.map((c) => ({ nome: String(c.nome ?? "").slice(0, 40), valor: num(c.valor) })), saldos_em: hojeSP() };
+    await db.from("escritorio_agentes").update({ dados: novo }).eq("id", "_dinheiro");
+  }
 
   const palpites = arr(b.palpites).filter((p) => typeof p.id === "string" && typeof p.texto === "string");
   if (palpites.length) {
