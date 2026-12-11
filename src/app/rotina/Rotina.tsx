@@ -203,20 +203,25 @@ export default function Rotina() {
 
 function Legenda({ x, salvar }: { x: Item; salvar: (id: string, m: Partial<Item>) => void }) {
   const [texto, setTexto] = useState(x.legenda ?? "");
-  const [copiou, setCopiou] = useState(false);
-  const copiar = async () => {
-    await navigator.clipboard.writeText(texto);
-    setCopiou(true);
-    setTimeout(() => setCopiou(false), 2000);
+  const [copiou, setCopiou] = useState("");
+  const copiar = async (qual: "normal" | "teste") => {
+    const jaTem = texto.trimStart().toLowerCase().startsWith("siga @eilaradam");
+    await navigator.clipboard.writeText(qual === "teste" && !jaTem ? `Siga @eilaradam\n\n${texto.trim()}` : texto);
+    setCopiou(qual);
+    setTimeout(() => setCopiou(""), 2000);
   };
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-2">
         <p className="text-xs font-bold uppercase tracking-[0.14em]" style={{ color: C.roxo }}>Legenda</p>
-        <button type="button" onClick={copiar} disabled={!texto.trim()} className="rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-40"
-          style={copiou ? { background: C.limao, color: C.preto } : { background: C.roxo, color: "#fff" }}>
-          {copiou ? "Copiada ✓" : "Copiar legenda"}
-        </button>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          {(["normal", "teste"] as const).map((q) => (
+            <button key={q} type="button" onClick={() => copiar(q)} disabled={!texto.trim()} className="rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+              style={copiou === q ? { background: C.limao, color: C.preto } : { background: C.roxo, color: "#fff" }}>
+              {copiou === q ? "Copiada ✓" : q === "teste" ? "Copiar pro Reels teste" : "Copiar legenda"}
+            </button>
+          ))}
+        </div>
       </div>
       <textarea value={texto} rows={Math.max(4, Math.min(12, texto.split("\n").length + 2))} maxLength={2200} placeholder="Escreve a legenda aqui"
         onChange={(e) => setTexto(e.target.value)}
