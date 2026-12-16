@@ -24,12 +24,12 @@ export default function Ebook() {
     <main className="min-h-screen pb-20" style={{ background: C.creme, color: C.tinta, fontFamily: "Montserrat, system-ui, sans-serif" }}>
       <div className="mx-auto max-w-xl px-4 pt-7">
         <p className="text-[13px] font-bold tracking-wide" style={{ color: C.suave }}>EBOOK GRÁTIS · @eilaradam</p>
-        <h1 className="mt-3 text-[32px] font-extrabold leading-[1.05] tracking-tight sm:text-[40px]">
+        <h1 className="sr-only">
           Edição avançada: como eu gravo na <span style={{ background: `linear-gradient(transparent 55%, ${C.grifo} 55%)` }}>sala</span> e o vídeo parece de <em className="font-serif font-normal">estúdio</em>
         </h1>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/ebook/edicao-avancada-capa.jpg" alt="Capa do ebook: a mesma gravação na sala e com cara de estúdio" width={900} height={1125}
-          className="mt-5 w-full rounded-[22px]" style={{ boxShadow: "0 18px 40px -22px rgba(27,26,23,.45)" }} />
+          className="mx-auto mt-4 w-full max-w-[340px] rounded-[22px]" style={{ boxShadow: "0 18px 40px -22px rgba(27,26,23,.45)" }} />
         {liberado ? <Pronto /> : <Cadastro origem={origem} liberar={() => { try { localStorage.setItem(MARCA, "1"); } catch {} setLiberado(true); }} />}
       </div>
     </main>
