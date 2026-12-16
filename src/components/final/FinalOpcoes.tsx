@@ -96,7 +96,7 @@ export function ContatoNovo({ id = "contato" }: { id?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ensaio/avatar.webp" alt="Lara Dam" className="h-20 w-20 rounded-full object-cover border-4" style={{ borderColor: C.tealClaro }} />
           <h2 className="font-display mt-6 text-4xl md:text-6xl font-semibold leading-[1.05]">{en ? <>Ready for your<br />next <em style={{ color: C.tealClaro }}>creative</em>?</> : <>Bora fazer seu<br />próximo <em style={{ color: C.tealClaro }}>criativo</em>?</>}</h2>
-          <p className="mt-4 text-white/70 max-w-sm">{en ? "Booking open for November and December. I reply within 48h." : "Agenda aberta pra novembro e dezembro. Respondo em até 48h."}</p>
+          <p className="mt-4 text-white/70 max-w-sm">{en ? "Booking open for 2027. I reply within 48h." : "Agenda aberta pra 2027. Respondo em até 48h."}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={WHATS + encodeURIComponent(en ? "Hi Lara! I found you through your portfolio." : "Oi Lara! Vim pelo seu portfólio.")} className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold" style={{ background: C.tealClaro, color: C.navy }}><MessageCircle className="h-4 w-4" /> WhatsApp</a>
             <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-bold"><Mail className="h-4 w-4" /> E-mail</a>
