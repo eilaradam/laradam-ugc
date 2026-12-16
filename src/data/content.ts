@@ -155,6 +155,8 @@ export const VIDEOS: Video[] = [
   { id: "ia5", title: "Hostgator", category: "ia", brand: "Hostgator", youtubeId: "rnb44YHTlAY" },
 
   // GASTRONOMIA
+  { id: "e-descorcha-1", title: "Descorcha", category: "gastronomia", brand: "Descorcha", videoLocal: "/entregas/descorcha-1.mp4", thumbnail: "/entregas/descorcha-1.jpg" },
+  { id: "e-descorcha-2", title: "Descorcha", category: "gastronomia", brand: "Descorcha", videoLocal: "/entregas/descorcha-2.mp4", thumbnail: "/entregas/descorcha-2.jpg" },
   { id: "e-abelheiro-4", title: "Abelheiro", category: "gastronomia", brand: "Abelheiro", videoLocal: "/entregas/abelheiro-4.mp4", thumbnail: "/entregas/abelheiro-4.jpg" },
   { id: "e-abelheiro-3", title: "Abelheiro", category: "gastronomia", brand: "Abelheiro", videoLocal: "/entregas/abelheiro-3.mp4", thumbnail: "/entregas/abelheiro-3.jpg" },
   { id: "e-abelheiro-2", title: "Abelheiro", category: "gastronomia", brand: "Abelheiro", videoLocal: "/entregas/abelheiro-2.mp4", thumbnail: "/entregas/abelheiro-2.jpg" },
@@ -165,6 +167,7 @@ export const VIDEOS: Video[] = [
   { id: "g3", title: "Rap10", category: "gastronomia", brand: "Rap10", youtubeId: "orhbzi_XYiA" },
   { id: "g4", title: "Rap10", category: "gastronomia", brand: "Rap10", youtubeId: "It7GiFzsOe0" },
   { id: "g5", title: "Copacol", category: "gastronomia", brand: "Copacol", youtubeId: "Kq93tU1dYuA" },
+  { id: "e-bomdemais-1", title: "Bom Demais", category: "food", brand: "Bom Demais", videoLocal: "/entregas/bomdemais-1.mp4", thumbnail: "/entregas/bomdemais-1.jpg" },
   { id: "e-wine-1", title: "Wine", category: "food", brand: "Wine", videoLocal: "/entregas/wine-1.mp4", thumbnail: "/entregas/wine-1.jpg" },
   { id: "e-voltavibe-1", title: "Volta Vibe", category: "food", brand: "Volta Vibe", videoLocal: "/entregas/voltavibe-1.mp4", thumbnail: "/entregas/voltavibe-1.jpg" },
   { id: "g6", title: "Tropical", category: "food", brand: "Tropical", youtubeId: "QgCK-EJKTm0" },
@@ -193,6 +196,14 @@ export const VIDEOS: Video[] = [
   { id: "s-pharma-pdrn", title: "Pharmapele PDRN", category: "beleza", brand: "Pharmapele", youtubeId: "r5Ls6pbsmWQ" },
 
   // CASA & DECO
+  { id: "e-caixatomada-1", title: "Caixa Tomada", category: "casa", brand: "Caixa Tomada", videoLocal: "/entregas/caixatomada-1.mp4", thumbnail: "/entregas/caixatomada-1.jpg" },
+  { id: "e-caixatomada-2", title: "Caixa Tomada", category: "casa", brand: "Caixa Tomada", videoLocal: "/entregas/caixatomada-2.mp4", thumbnail: "/entregas/caixatomada-2.jpg" },
+  { id: "e-coala-1", title: "Coala", category: "casa", brand: "Coala", videoLocal: "/entregas/coala-1.mp4", thumbnail: "/entregas/coala-1.jpg" },
+  { id: "e-coala-2", title: "Coala", category: "casa", brand: "Coala", videoLocal: "/entregas/coala-2.mp4", thumbnail: "/entregas/coala-2.jpg" },
+  { id: "e-eos-6", title: "EOS", category: "casa", brand: "EOS", videoLocal: "/entregas/eos-6.mp4", thumbnail: "/entregas/eos-6.jpg" },
+  { id: "e-eos-7", title: "EOS", category: "casa", brand: "EOS", videoLocal: "/entregas/eos-7.mp4", thumbnail: "/entregas/eos-7.jpg" },
+  { id: "e-iwannasleep-1", title: "I Wanna Sleep", category: "casa", brand: "I Wanna Sleep", videoLocal: "/entregas/iwannasleep-1.mp4", thumbnail: "/entregas/iwannasleep-1.jpg" },
+  { id: "e-iwannasleep-2", title: "I Wanna Sleep", category: "casa", brand: "I Wanna Sleep", videoLocal: "/entregas/iwannasleep-2.mp4", thumbnail: "/entregas/iwannasleep-2.jpg" },
   { id: "e-eos-5", title: "EOS", category: "casa", brand: "EOS", videoLocal: "/entregas/eos-5.mp4", thumbnail: "/entregas/eos-5.jpg" },
   { id: "e-eos-1", title: "EOS", category: "casa", brand: "EOS", videoLocal: "/entregas/eos-1.mp4", thumbnail: "/entregas/eos-1.jpg" },
   { id: "e-zapimoveis-1", title: "Zap Imóveis", category: "casa", brand: "Zap Imóveis", videoLocal: "/entregas/zapimoveis-1.mp4", thumbnail: "/entregas/zapimoveis-1.jpg" },
@@ -250,6 +261,10 @@ export const VIDEOS: Video[] = [
   { id: "t3", title: "BV Financeiro", category: "financas", brand: "BV", youtubeId: "Q_n4uwkxiDo" },
 
   // TECH & APPS
+  { id: "e-operaair-1", title: "Opera Air", category: "tech", brand: "Opera Air", videoLocal: "/entregas/operaair-1.mp4", thumbnail: "/entregas/operaair-1.jpg" },
+  { id: "e-reforma100-3", title: "Reforma100", category: "tech", brand: "Reforma100", videoLocal: "/entregas/reforma100-3.mp4", thumbnail: "/entregas/reforma100-3.jpg" },
+  { id: "e-reforma100-4", title: "Reforma100", category: "tech", brand: "Reforma100", videoLocal: "/entregas/reforma100-4.mp4", thumbnail: "/entregas/reforma100-4.jpg" },
+  { id: "e-zapimoveis-2", title: "Zap Imóveis", category: "tech", brand: "Zap Imóveis", videoLocal: "/entregas/zapimoveis-2.mp4", thumbnail: "/entregas/zapimoveis-2.jpg" },
   { id: "e-reforma100-2", title: "Reforma100", category: "tech", brand: "Reforma100", videoLocal: "/entregas/reforma100-2.mp4", thumbnail: "/entregas/reforma100-2.jpg" },
   { id: "e-reforma100-1", title: "Reforma100", category: "tech", brand: "Reforma100", videoLocal: "/entregas/reforma100-1.mp4", thumbnail: "/entregas/reforma100-1.jpg" },
   { id: "e-hostgator-1", title: "Hostgator", category: "tech", brand: "Hostgator", videoLocal: "/entregas/hostgator-1.mp4", thumbnail: "/entregas/hostgator-1.jpg" },
@@ -273,6 +288,9 @@ export const VIDEOS: Video[] = [
   { id: "t10", title: "Gamma", category: "tech", brand: "Gamma", youtubeId: "nZQoMA114MA" },
 
   // MODA
+  { id: "e-danif-1", title: "Dani Fernandes", category: "moda", brand: "Dani Fernandes", videoLocal: "/entregas/danif-1.mp4", thumbnail: "/entregas/danif-1.jpg" },
+  { id: "e-danif-2", title: "Dani Fernandes", category: "moda", brand: "Dani Fernandes", videoLocal: "/entregas/danif-2.mp4", thumbnail: "/entregas/danif-2.jpg" },
+  { id: "e-vbcamisetas-1", title: "VB Camisetas", category: "moda", brand: "VB Camisetas", videoLocal: "/entregas/vbcamisetas-1.mp4", thumbnail: "/entregas/vbcamisetas-1.jpg" },
   { id: "e-cygnuss-1", title: "Cygnuss", category: "moda", brand: "Cygnuss", videoLocal: "/entregas/cygnuss-1.mp4", thumbnail: "/entregas/cygnuss-1.jpg" },
   { id: "e-chicorei-1", title: "Chico Rei", category: "moda", brand: "Chico Rei", videoLocal: "/entregas/chicorei-1.mp4", thumbnail: "/entregas/chicorei-1.jpg" },
   { id: "e-invisionlov-3", title: "Invision Lov", category: "moda", brand: "Invision Lov", videoLocal: "/entregas/invisionlov-3.mp4", thumbnail: "/entregas/invisionlov-3.jpg" },
