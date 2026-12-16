@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conexão</title>
+<body style="font-family:system-ui,sans-serif;background:#F6F1E7;color:#2A0B15;display:grid;place-items:center;min-height:90vh;margin:0">
+<div style="max-width:420px;padding:24px;text-align:center"><div id="i" style="font-size:56px"></div><p id="t" style="font-size:22px;line-height:1.4;font-weight:600"></p><p style="opacity:.7">Pode fechar esta aba.</p></div>
+<script>
+var p=new URLSearchParams(location.search),ok=p.get("r")==="ok",rede=(p.get("rede")||"").replace(/[^a-z]/gi,""),canal=p.get("canal")||"";
+var nome={youtube:"YouTube",tiktok:"TikTok",pinterest:"Pinterest"}[rede]||"Conta";
+document.getElementById("i").textContent=ok?"✅":"⚠️";
+document.getElementById("t").textContent=ok?(nome+" conectado"+(canal?": "+canal:"")):(p.get("m")||"Não deu certo. Peça um link novo.");
+</script></body></html>
