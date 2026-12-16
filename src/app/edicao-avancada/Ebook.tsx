@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 // Cores do próprio ebook: creme, tinta quase preta e o amarelinho do grifo.
 const C = { creme: "#F8F4EA", tinta: "#1B1A17", grifo: "#F3E3A0", suave: "#6B665C", linha: "#E7E0CF", papel: "#FFFDF8" };
 const MARCA = "ebook_edicao_avancada";
-const PDF = "https://mfrmnquvwwuxraqgemyh.supabase.co/storage/v1/object/public/ig-assets/ebooks/edicao-avancada-lara-dam.pdf";
+const PDF = "/ebook/edicao-avancada.pdf";
 
 export default function Ebook() {
   const [liberado, setLiberado] = useState(false);

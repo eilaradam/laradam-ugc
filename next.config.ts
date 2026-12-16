@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
       // Tour 3D do apartamento (Three.js estatico)
       { source: "/projeto/3d", destination: "/projeto/3d/index.html" },
       { source: "/projeto/3d/", destination: "/projeto/3d/index.html" },
+      // Ebooks: o PDF fica no Supabase (bucket ig-assets/ebooks), mas a pessoa ve o endereco do site
+      { source: "/ebook/:arquivo.pdf", destination: "https://mfrmnquvwwuxraqgemyh.supabase.co/storage/v1/object/public/ig-assets/ebooks/:arquivo.pdf" },
     ];
   },
 };
