@@ -145,32 +145,45 @@ function Pedidos() {
     <section className="mt-10">
       <h2 className="text-[24px] font-extrabold tracking-tight">Os pedidos do <span className="font-serif text-[27px] font-normal italic" style={grifo}>assalto</span></h2>
       <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: C.suave }}>
-        O pedido exato que eu usei pro vídeo, mais os pedidos das imagens que vão junto. Copia, cola e troca o que quiser.
+        O pedido exato que eu usei pro vídeo, mais as imagens que vão junto. Toca em copiar e cola no Muse.
       </p>
       {BLOCOS.map((b) => (
-        <details key={b.titulo} className="mt-4 rounded-[20px] px-4 py-3" style={{ background: C.papel }} open={b.titulo.startsWith("1")}>
-          <summary className="cursor-pointer list-none text-[17px] font-extrabold">
-            {b.titulo} <span className="text-[13px] font-semibold" style={{ color: C.suave }}>· {b.itens.length} pedidos ▾</span>
-          </summary>
-          <p className="mt-1 text-[13.5px]" style={{ color: C.suave }}>{b.sub}</p>
-          <div className="mt-3 grid gap-3">
+        <div key={b.titulo} className="mt-6">
+          <h3 className="text-[18px] font-extrabold">{b.titulo}</h3>
+          <p className="mt-1 text-[13.5px] leading-snug" style={{ color: C.suave }}>{b.sub}</p>
+          <div className={b.itens.length > 1 ? "mt-3 grid grid-cols-2 gap-2.5" : "mt-3 grid gap-2.5"}>
             {b.itens.map((p) => {
               const id = b.titulo + p.titulo;
+              const soFoto = p.texto.startsWith("Sua foto");
               return (
-                <div key={id} className="rounded-2xl p-3" style={{ background: C.fundo }}>
-                  <p className="text-[14.5px] font-extrabold">{p.titulo}</p>
-                  {p.dica && <p className="mt-0.5 text-[13px] font-semibold" style={{ color: C.suave }}>📎 {p.dica}</p>}
-                  <p className="mt-2 text-[13px] leading-relaxed break-words" style={{ color: C.tinta, fontFamily: "ui-monospace, Menlo, monospace" }}>{p.texto}</p>
-                  <button type="button" onClick={() => copiar(id, p.texto)} aria-live="polite"
-                    className="mt-2 rounded-full px-4 py-2 text-[13px] font-extrabold transition-transform active:scale-95"
-                    style={{ background: copiado === id ? C.tinta : C.bege, color: copiado === id ? C.papel : C.tinta }}>
-                    {copiado === id ? "Copiado ✓" : "Copiar pedido"}
-                  </button>
+                <div key={id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl" style={{ background: C.papel }}>
+                  {p.img && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.img} alt={p.titulo} loading="lazy" width={1000} height={1000}
+                      className={"w-full object-cover " + (p.img.match(/rosto|balaclava|boneco/) ? "aspect-[4/5] object-top" : "aspect-video")} />
+                  )}
+                  <div className="flex flex-1 flex-col p-3">
+                    <p className="text-[13.5px] font-extrabold leading-tight">{p.titulo}</p>
+                    {p.dica && <p className="mt-1 text-[12px] leading-snug" style={{ color: C.suave }}>📎 {p.dica}</p>}
+                    {!soFoto && (
+                      <div className="mt-auto pt-2.5">
+                        <button type="button" onClick={() => copiar(id, p.texto)} aria-live="polite"
+                          className="w-full rounded-full py-2 text-[13px] font-extrabold transition-transform active:scale-95"
+                          style={{ background: copiado === id ? C.tinta : C.bege, color: copiado === id ? C.papel : C.tinta }}>
+                          {copiado === id ? "Copiado ✓" : "Copiar pedido"}
+                        </button>
+                        <details className="mt-1.5">
+                          <summary className="cursor-pointer list-none text-center text-[12px] font-bold underline" style={{ color: C.suave }}>ver o pedido</summary>
+                          <p className="mt-2 max-h-56 overflow-y-auto whitespace-pre-line break-words text-[11.5px] leading-relaxed" style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>{p.texto}</p>
+                        </details>
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
-        </details>
+        </div>
       ))}
     </section>
   );

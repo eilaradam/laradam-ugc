@@ -1,6 +1,6 @@
 // Pedidos do Reels do assalto ("Operação Bilhão"): o pedido do vídeo que a Lara usou (17/12/2026)
 // e os pedidos das 10 imagens de referência, adaptados pra quem recebe usar a própria foto.
-export type Pedido = { titulo: string; dica?: string; texto: string };
+export type Pedido = { titulo: string; dica?: string; texto: string; img?: string };
 export type Bloco = { titulo: string; sub: string; itens: Pedido[] };
 
 export const BLOCOS: Bloco[] = [
@@ -21,46 +21,56 @@ export const BLOCOS: Bloco[] = [
     "itens": [
       {
         "titulo": "Image 1 · seu rosto",
-        "dica": "Não precisa gerar: usa uma foto sua de frente, bem iluminada, olhando pra câmera.",
+        "img": "/tokens/refs/rosto.jpg",
+        "dica": "Não precisa gerar: usa uma foto sua de frente, bem iluminada, olhando pra câmera. A minha ficou assim 👇",
         "texto": "Sua foto de rosto, de frente, sem óculos, com luz boa. Nada pra copiar aqui 🙂"
       },
       {
         "titulo": "Image 2 · sua roupa de assalto",
+        "img": "/tokens/refs/rosto.jpg",
         "dica": "Anexa a sua foto de rosto.",
         "texto": "Portrait of the woman in the reference photo, same face and hair, wearing a black fitted turtleneck and a small black earpiece, neutral grey studio background, soft even light, photorealistic, real skin texture, eyes open, vertical 9:16."
       },
       {
         "titulo": "Image 3 · você de balaclava",
+        "img": "/tokens/refs/balaclava.jpg",
         "dica": "Anexa a imagem 2.",
         "texto": "Same woman and same outfit as the reference, now wearing a black ribbed knit balaclava pulled down over her face, only her eyes visible, same eyes and eyebrows, neutral grey studio background, soft even light, photorealistic, vertical 9:16."
       },
       {
         "titulo": "Image 4 · o bonequinho malvado",
+        "img": "/tokens/refs/boneco.jpg",
         "dica": "Anexa uma imagem do mascote do Muse.",
         "texto": "The beige fluffy plush creature from the reference, a real physical plush about 60 cm tall: round fuzzy hood around a smooth pale face, black dot eyes, rosy cheeks. Villain version: small furrowed eyebrows, half-closed eyes, sly one-sided smirk. Wearing a tiny black knit beanie with a pompom and a black utility belt with small pouches. Full body, standing, neutral grey studio background, soft studio light, real fibres, photorealistic, vertical 9:16."
       },
       {
         "titulo": "Image 5 · o esconderijo",
+        "img": "/tokens/refs/esconderijo.jpg",
         "texto": "Horizontal 16:9 cinematic shot of a dark abandoned warehouse hideout at night. A large table under a single hanging lamp with warm amber light, covered with blueprints of a bank vault. Behind it, a corkboard with photos, maps and red string. A big window wall on the right, ladders against the wall. Teal shadows, dust in the light, heist movie atmosphere, photorealistic, no people."
       },
       {
         "titulo": "Image 6 · a fachada do banco",
+        "img": "/tokens/refs/banco.jpg",
         "texto": "Horizontal 16:9 cinematic night shot of a grand neoclassical bank building with tall white columns lit from below and a heavy wooden door, a black van parked in front, wet street after the rain, light fog, a street lamp, no readable signs, heist movie atmosphere, photorealistic, no people."
       },
       {
         "titulo": "Image 7 · o duto de ar",
+        "img": "/tokens/refs/duto.jpg",
         "texto": "Horizontal 16:9 cinematic shot inside a narrow corrugated metal air duct, looking forward to a vent grille at the end, cold teal light with a warm glow behind the grille, dust, tense heist movie mood, photorealistic, no people."
       },
       {
         "titulo": "Image 8 · o corredor dos lasers",
+        "img": "/tokens/refs/lasers.jpg",
         "texto": "Horizontal 16:9 cinematic shot of a white marble corridor inside a bank at night, crossed by thin bright red security laser beams at different heights, light haze, a huge round steel vault door at the end of the corridor, photorealistic, no people."
       },
       {
         "titulo": "Image 9 · a porta do cofre",
+        "img": "/tokens/refs/porta.jpg",
         "texto": "Horizontal 16:9 low cinematic close shot of a giant circular bank vault door with a spoked wheel handle, heavy rivets and steel bolts around the edge, brass and steel with reflections, marble floor, dramatic side lighting in teal and amber, photorealistic, no people."
       },
       {
         "titulo": "Image 10 · dentro do cofre",
+        "img": "/tokens/refs/cofre.jpg",
         "texto": "Horizontal 16:9 cinematic shot through an open round vault door into a vault filled with shelves overflowing with golden token coins, huge piles of coins spilling onto the floor, sacks of coins, warm golden light, epic, photorealistic, no people."
       }
     ]
