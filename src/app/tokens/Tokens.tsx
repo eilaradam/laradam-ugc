@@ -5,7 +5,7 @@ import { BLOCOS } from "./pedidos";
 
 // Mesmo visual do carrossel do Muse: off-white, marrom-escuro e marca-texto bege, com o dourado da moeda.
 const C = { fundo: "#F6F4F0", tinta: "#2F2420", bege: "#EAD3A2", suave: "#7A6F68", papel: "#FFFFFF", linha: "#E6DED3", ouro: "#E0A92E" };
-const MARCA = "muse_tokens_codigo2"; // trocou o código em 17/12: chave nova pra ninguém ver o antigo guardado
+const MARCA = "muse_tokens_codigos"; // desde 17/12: dois códigos, guardados como "PRINCIPAL|RESERVA"
 const grifo = { background: `linear-gradient(transparent 52%, ${C.bege} 52% 92%, transparent 92%)`, padding: "0 6px" };
 
 export default function Tokens() {
@@ -36,15 +36,15 @@ export default function Tokens() {
         <img src="/tokens/cofre.jpg" alt="Cena final do vídeo: o cofre cheio de moedas com 1B TOKENS escrito" width={1280} height={720}
           className="mt-6 w-full rounded-[22px]" style={{ boxShadow: "0 18px 40px -22px rgba(47,36,32,.5)" }} />
 
-        {codigo ? <Codigo codigo={codigo} /> : (
-          <Cadastro origem={origem} liberar={(c) => { try { localStorage.setItem(MARCA, c); } catch {} setCodigo(c); }} />
+        {codigo ? <Codigo codigo={codigo.split("|")[0]} reserva={codigo.split("|")[1] || ""} /> : (
+          <Cadastro origem={origem} liberar={(c, r) => { const v = r ? `${c}|${r}` : c; try { localStorage.setItem(MARCA, v); } catch {} setCodigo(v); }} />
         )}
       </div>
     </main>
   );
 }
 
-function Codigo({ codigo }: { codigo: string }) {
+function Codigo({ codigo, reserva }: { codigo: string; reserva: string }) {
   const [copiado, setCopiado] = useState(false);
   const copiar = async () => {
     try { await navigator.clipboard.writeText(codigo); setCopiado(true); setTimeout(() => setCopiado(false), 1800); } catch {}
@@ -66,6 +66,12 @@ function Codigo({ codigo }: { codigo: string }) {
           style={{ background: copiado ? C.tinta : C.bege, color: copiado ? C.papel : C.tinta, boxShadow: `0 3px 0 ${C.tinta}` }}>
           {copiado ? "Copiado ✓" : "Copiar código"}
         </button>
+        <a href="https://muse.ai/join" target="_blank" rel="noopener noreferrer" className="mt-2 block text-[14px] font-bold underline" style={{ color: C.suave }}>Baixar o Muse ↗</a>
+        {reserva && (
+          <p className="mt-4 rounded-2xl px-3 py-2.5 text-[13.5px] leading-snug" style={{ background: C.fundo }}>
+            Deu erro? Esse pode ter esgotado. Usa o reserva: <b className="select-all tracking-[.08em]">{reserva}</b>
+          </p>
+        )}
       </section>
 
       <h2 className="mt-9 text-[22px] font-extrabold tracking-tight"><span style={grifo}>Como resgatar</span></h2>
@@ -79,7 +85,7 @@ function Codigo({ codigo }: { codigo: string }) {
 
       <div className="mt-6 rounded-3xl px-5 py-4 text-[14.5px] leading-relaxed" style={{ background: "#FFF6DF", border: `1px solid ${C.bege}` }}>
         <p className="font-extrabold">⚠️ Importante</p>
-        <p className="mt-1">O código vale pros <b>30 primeiros</b> que resgatarem, e só funciona em <b>conta nova</b> do Muse, em até 48 horas depois de entrar. Se esgotar, eu aviso no story quando tiver mais.</p>
+        <p className="mt-1">Cada código vale pros <b>30 primeiros</b> que resgatarem, e só funciona em <b>conta nova</b> do Muse, em até 48 horas depois de entrar. Se esgotar, eu aviso no story quando tiver mais.</p>
       </div>
 
       <Pedidos />
@@ -89,7 +95,7 @@ function Codigo({ codigo }: { codigo: string }) {
   );
 }
 
-function Cadastro({ origem, liberar }: { origem: string; liberar: (c: string) => void }) {
+function Cadastro({ origem, liberar }: { origem: string; liberar: (c: string, r?: string) => void }) {
   const [f, setF] = useState({ nome: "", whatsapp: "", email: "", website: "" });
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState("");
@@ -105,7 +111,7 @@ function Cadastro({ origem, liberar }: { origem: string; liberar: (c: string) =>
       const r = await fetch("/api/tokens-lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, origem }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.codigo) { setErro(j.error || "Não consegui salvar agora. Tenta de novo?"); setIndo(false); return; }
-      liberar(j.codigo);
+      liberar(j.codigo, j.reserva);
     } catch {
       setErro("Sem conexão. Tenta de novo?");
       setIndo(false);
