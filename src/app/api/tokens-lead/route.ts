@@ -4,7 +4,7 @@ import { guardLead, validEmail, str } from "@/lib/guard";
 // Lead da página ugc.laradam.com/tokens (Reels do assalto: "comenta TOKENS" → código de indicação do Muse).
 // O código só sai daqui, depois do cadastro, pra não ficar no código da página.
 // Vai pra lista_espera (interesse "muse-tokens"). Sem @: o direct já sabe quem é.
-const CODIGO = "W3Z167";
+const CODIGO = "ZV5sx8";
 
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;

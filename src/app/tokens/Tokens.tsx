@@ -5,7 +5,7 @@ import { BLOCOS } from "./pedidos";
 
 // Mesmo visual do carrossel do Muse: off-white, marrom-escuro e marca-texto bege, com o dourado da moeda.
 const C = { fundo: "#F6F4F0", tinta: "#2F2420", bege: "#EAD3A2", suave: "#7A6F68", papel: "#FFFFFF", linha: "#E6DED3", ouro: "#E0A92E" };
-const MARCA = "muse_tokens_codigo";
+const MARCA = "muse_tokens_codigo2"; // trocou o código em 17/12: chave nova pra ninguém ver o antigo guardado
 const grifo = { background: `linear-gradient(transparent 52%, ${C.bege} 52% 92%, transparent 92%)`, padding: "0 6px" };
 
 export default function Tokens() {
