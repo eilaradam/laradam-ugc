@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Mesmo visual do carrossel: off-white, marrom-escuro e marca-texto bege.
-const C = { fundo: "#F6F4F0", tinta: "#2F2420", bege: "#EAD3A2", suave: "#7A6F68", papel: "#FFFFFF" };
+const C = { fundo: "#F6F4F0", tinta: "#2F2420", bege: "#EAD3A2", suave: "#7A6F68", papel: "#FFFFFF", linha: "#E6DED3" };
+const MARCA = "muse_pedidos";
 const grifo = { background: `linear-gradient(transparent 52%, ${C.bege} 52% 92%, transparent 92%)`, padding: "0 6px" };
 
 type Pedido = { titulo: string; texto: string };
@@ -47,6 +48,16 @@ const GRUPOS: { nome: string; dica: string; itens: Pedido[] }[] = [
 ];
 
 export default function Pedidos() {
+  const [liberado, setLiberado] = useState(false);
+  const [origem, setOrigem] = useState("muse");
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const o = q.get("ref") || q.get("utm_campaign");
+    // a origem e a marca de "já se cadastrou" só existem no navegador
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (o) setOrigem(o.slice(0, 40));
+    try { if (localStorage.getItem(MARCA)) setLiberado(true); } catch {}
+  }, []);
   return (
     <main className="min-h-screen pb-20" style={{ background: C.fundo, color: C.tinta, fontFamily: "Manrope, Montserrat, system-ui, sans-serif" }}>
       <div className="mx-auto max-w-xl px-5 pt-7">
@@ -64,6 +75,7 @@ export default function Pedidos() {
           className="mx-auto mt-6 w-full max-w-[300px] rounded-[24px]" style={{ boxShadow: "0 18px 40px -22px rgba(47,36,32,.5)" }} />
         <p className="mt-2 text-center text-[12px]" style={{ color: C.suave }}>✦ essa foto também foi feita no Muse</p>
 
+        {!liberado ? <Cadastro origem={origem} liberar={() => { try { localStorage.setItem(MARCA, "1"); } catch {} setLiberado(true); }} /> : <>
         <p className="mt-6 text-[16px] leading-relaxed">
           Oi! Aqui tá o pedido que eu usei no óculos e mais ideias pra você testar. É só copiar, colar no Muse e trocar o que estiver entre <b>[colchetes]</b>.
         </p>
@@ -92,6 +104,7 @@ export default function Pedidos() {
         </div>
 
         <p className="mt-8 text-center text-[15px] font-semibold">Testou? Me marca no <b>@eilaradam</b> que eu quero ver ✨</p>
+        </>}
       </div>
     </main>
   );
@@ -122,5 +135,52 @@ function Cartao({ p, destaque }: { p: Pedido; destaque?: boolean }) {
         {copiado ? "Copiado ✓" : "Copiar pedido"}
       </button>
     </div>
+  );
+}
+
+function Cadastro({ origem, liberar }: { origem: string; liberar: () => void }) {
+  const [f, setF] = useState({ nome: "", whatsapp: "", email: "", website: "" });
+  const [indo, setIndo] = useState(false);
+  const [erro, setErro] = useState("");
+  const campo = "mt-1 w-full rounded-xl border bg-white px-3.5 py-3 text-[16px] outline-none focus:border-[#2F2420]";
+  const mudar = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+
+  const enviar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (indo) return;
+    setErro("");
+    setIndo(true);
+    try {
+      const r = await fetch("/api/muse-lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, origem }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErro(j.error || "Não consegui salvar agora. Tenta de novo?"); setIndo(false); return; }
+      liberar();
+    } catch {
+      setErro("Sem conexão. Tenta de novo?");
+      setIndo(false);
+    }
+  };
+
+  return (
+    <form onSubmit={enviar} className="mt-6 rounded-[24px] p-5" style={{ background: C.papel, boxShadow: "0 10px 26px -18px rgba(47,36,32,.4)" }}>
+      <h2 className="text-xl font-extrabold">Libera os 12 pedidos agora</h2>
+      <p className="mt-1 text-[14.5px]" style={{ color: C.suave }}>Preenche rapidinho que eles aparecem na hora.</p>
+      <label className="mt-4 block text-sm font-bold">Seu nome
+        <input className={campo} style={{ borderColor: C.linha }} value={f.nome} onChange={mudar("nome")} required maxLength={120} autoComplete="given-name" />
+      </label>
+      <label className="mt-3 block text-sm font-bold">WhatsApp
+        <input className={campo} style={{ borderColor: C.linha }} value={f.whatsapp} onChange={mudar("whatsapp")} required maxLength={40} autoComplete="tel" inputMode="tel" placeholder="(11) 99999-9999" />
+      </label>
+      <label className="mt-3 block text-sm font-bold">Seu melhor e-mail
+        <input className={campo} style={{ borderColor: C.linha }} type="email" value={f.email} onChange={mudar("email")} required maxLength={160} autoComplete="email" inputMode="email" />
+      </label>
+      {/* isca pra robô: gente de verdade não vê nem preenche */}
+      <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 opacity-0" value={f.website} onChange={mudar("website")} name="website" />
+      {erro && <p className="mt-3 rounded-lg px-3 py-2 text-sm font-semibold" style={{ background: "#FFF1E6", color: "#9A3412" }}>{erro}</p>}
+      <button type="submit" disabled={indo} className="mt-5 w-full rounded-full py-3.5 text-[16px] font-extrabold disabled:opacity-60" style={{ background: C.bege, color: C.tinta, boxShadow: `0 3px 0 ${C.tinta}` }}>
+        {indo ? "Liberando…" : "Quero os pedidos ✨"}
+      </button>
+      <p className="mt-3 text-center text-xs" style={{ color: C.suave }}>Seus dados ficam só comigo. Nada de spam.</p>
+    </form>
   );
 }
