@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BLOCOS } from "./pedidos";
 
 // Mesmo visual do carrossel do Muse: off-white, marrom-escuro e marca-texto bege, com o dourado da moeda.
 const C = { fundo: "#F6F4F0", tinta: "#2F2420", bege: "#EAD3A2", suave: "#7A6F68", papel: "#FFFFFF", linha: "#E6DED3", ouro: "#E0A92E" };
@@ -28,7 +29,7 @@ export default function Tokens() {
 
         <h1 className="mt-6 text-center text-[32px] font-extrabold leading-[1.05] tracking-tight">
           1 bilhão de tokens<br />
-          <em className="font-serif text-[36px] font-normal" style={grifo}>no Muse, pra você</em>
+          <em className="font-serif text-[36px] font-normal" style={grifo}>e os pedidos do assalto</em>
         </h1>
 
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -81,6 +82,8 @@ function Codigo({ codigo }: { codigo: string }) {
         <p className="mt-1">O código vale pros <b>30 primeiros</b> que resgatarem, e só funciona em <b>conta nova</b> do Muse, em até 48 horas depois de entrar. Se esgotar, eu aviso no story quando tiver mais.</p>
       </div>
 
+      <Pedidos />
+
       <p className="mt-8 text-center text-[15px] font-semibold">Gastou os tokens em algo legal? Me marca no <b>@eilaradam</b> que eu quero ver ✨</p>
     </>
   );
@@ -112,7 +115,7 @@ function Cadastro({ origem, liberar }: { origem: string; liberar: (c: string) =>
   return (
     <form onSubmit={enviar} className="mt-6 rounded-[24px] p-5" style={{ background: C.papel, boxShadow: "0 10px 26px -18px rgba(47,36,32,.4)" }}>
       <h2 className="text-xl font-extrabold">Libera o meu código agora</h2>
-      <p className="mt-1 text-[14.5px]" style={{ color: C.suave }}>Preenche rapidinho que o código aparece na hora. Vale pros 30 primeiros.</p>
+      <p className="mt-1 text-[14.5px]" style={{ color: C.suave }}>Preenche rapidinho que o código e os pedidos do vídeo aparecem na hora. O código vale pros 30 primeiros.</p>
       <label className="mt-4 block text-sm font-bold">Seu nome
         <input className={campo} style={{ borderColor: C.linha }} value={f.nome} onChange={mudar("nome")} required maxLength={120} autoComplete="given-name" />
       </label>
@@ -130,5 +133,45 @@ function Cadastro({ origem, liberar }: { origem: string; liberar: (c: string) =>
       </button>
       <p className="mt-3 text-center text-xs" style={{ color: C.suave }}>Seus dados ficam só comigo. Nada de spam.</p>
     </form>
+  );
+}
+
+function Pedidos() {
+  const [copiado, setCopiado] = useState("");
+  const copiar = async (id: string, t: string) => {
+    try { await navigator.clipboard.writeText(t); setCopiado(id); setTimeout(() => setCopiado(""), 1600); } catch {}
+  };
+  return (
+    <section className="mt-10">
+      <h2 className="text-[24px] font-extrabold tracking-tight">Os pedidos do <span className="font-serif text-[27px] font-normal italic" style={grifo}>assalto</span></h2>
+      <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: C.suave }}>
+        Os pedidos que eu usei pra fazer o vídeo no Muse, na ordem. Copia, cola e troca o que quiser.
+      </p>
+      {BLOCOS.map((b) => (
+        <details key={b.titulo} className="mt-4 rounded-[20px] px-4 py-3" style={{ background: C.papel }} open={b.titulo.startsWith("1")}>
+          <summary className="cursor-pointer list-none text-[17px] font-extrabold">
+            {b.titulo} <span className="text-[13px] font-semibold" style={{ color: C.suave }}>· {b.itens.length} pedidos ▾</span>
+          </summary>
+          <p className="mt-1 text-[13.5px]" style={{ color: C.suave }}>{b.sub}</p>
+          <div className="mt-3 grid gap-3">
+            {b.itens.map((p) => {
+              const id = b.titulo + p.titulo;
+              return (
+                <div key={id} className="rounded-2xl p-3" style={{ background: C.fundo }}>
+                  <p className="text-[14.5px] font-extrabold">{p.titulo}</p>
+                  {p.dica && <p className="mt-0.5 text-[13px] font-semibold" style={{ color: C.suave }}>📎 {p.dica}</p>}
+                  <p className="mt-2 text-[13px] leading-relaxed break-words" style={{ color: C.tinta, fontFamily: "ui-monospace, Menlo, monospace" }}>{p.texto}</p>
+                  <button type="button" onClick={() => copiar(id, p.texto)} aria-live="polite"
+                    className="mt-2 rounded-full px-4 py-2 text-[13px] font-extrabold transition-transform active:scale-95"
+                    style={{ background: copiado === id ? C.tinta : C.bege, color: copiado === id ? C.papel : C.tinta }}>
+                    {copiado === id ? "Copiado ✓" : "Copiar pedido"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      ))}
+    </section>
   );
 }
