@@ -145,7 +145,7 @@ function Pedidos() {
     <section className="mt-10">
       <h2 className="text-[24px] font-extrabold tracking-tight">Os pedidos do <span className="font-serif text-[27px] font-normal italic" style={grifo}>assalto</span></h2>
       <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: C.suave }}>
-        Os pedidos que eu usei pra fazer o vídeo no Muse, na ordem. Copia, cola e troca o que quiser.
+        O pedido exato que eu usei pro vídeo, mais os pedidos das imagens que vão junto. Copia, cola e troca o que quiser.
       </p>
       {BLOCOS.map((b) => (
         <details key={b.titulo} className="mt-4 rounded-[20px] px-4 py-3" style={{ background: C.papel }} open={b.titulo.startsWith("1")}>
